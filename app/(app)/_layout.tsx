@@ -8,7 +8,7 @@ export default function AppLayout() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      router.prefetch('/(auth)/login');
+      router.replace('/(auth)/login');
     }
   }, [isAuthenticated]);
 

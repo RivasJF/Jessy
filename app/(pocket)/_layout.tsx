@@ -32,7 +32,7 @@ export default function PocketLayout() {
               paddingHorizontal: 16,
               paddingVertical: 8,
               borderRadius: 8,
-              minWidth: 10,
+              minWidth: 80,
               shadowColor: '#10b981',
               shadowOffset: { width: 0, height: 2 },
               shadowOpacity: 0.3,
@@ -40,12 +40,17 @@ export default function PocketLayout() {
               elevation: 3,
             }} 
           />
-        ),
-        // Agregar un borde sutil en la parte inferior del header
-        headerShadowVisible: true,
+        )
       }}>
       <Stack.Screen name="index" options={{ title: 'Home' }} />
-      <Stack.Screen name="create" options={{ title: 'Create', presentation: 'modal' }} />
+      <Stack.Screen 
+        name="create" 
+        options={{ 
+          title: 'Create', 
+          presentation: 'modal',
+          headerRight: () => null // Oculta el botón Exit en la página create
+        }} 
+      />
       <Stack.Screen name="[id]" options={{headerShown: false}}/>
     </Stack>
   )
