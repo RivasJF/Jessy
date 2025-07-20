@@ -51,7 +51,10 @@ export default function PocketLayout() {
           headerRight: () => null // Oculta el botón Exit en la página create
         }} 
       />
-      <Stack.Screen name="[id]" options={{headerShown: false}}/>
+      <Stack.Screen name="[id]" options={{ 
+          presentation: 'modal',
+          headerRight: () => null // Oculta el botón Exit en la página create
+        }} />
     </Stack>
   )
 }
