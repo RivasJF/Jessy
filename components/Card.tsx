@@ -5,13 +5,14 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 // Definimos los tipos para las props del componente
 type CardProps = {
   title: string
+  username: string
   description: string
   // Usamos React.ComponentProps para obtener los nombres de los íconos de Feather de forma segura
   iconName: React.ComponentProps<typeof Feather>['name']
   onPress?: () => void
 }
 
-export default function Card({ title, description, iconName, onPress }: CardProps) {
+export default function Card({ title, username, description, iconName, onPress }: CardProps) {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
 
@@ -21,6 +22,7 @@ export default function Card({ title, description, iconName, onPress }: CardProp
 
       <View style={styles.textContainer}>
         <Text style={styles.title}> {title} </Text>
+        <Text style={styles.username}> {username} </Text>
         <Text style={styles.description}> {description} </Text>
       </View>
 
@@ -58,6 +60,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 4,
+  },
+  username: {
+    color: '#4e94c9ff',
+    fontSize: 18,
   },
   description: {
     color: '#ccc',

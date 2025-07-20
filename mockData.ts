@@ -3,6 +3,7 @@ import { Feather } from '@expo/vector-icons'
 export type MockDataItem = {
   id: string
   title: string
+  username: string
   description: string
   iconName: React.ComponentProps<typeof Feather>['name']
 }
@@ -10,56 +11,65 @@ export type MockDataItem = {
 export const mockData: MockDataItem[] = [
   {
     id: '1',
-    title: 'Primer Gasto',
-    description: 'Compra en el supermercado',
-    iconName: 'shopping-cart',
+    title: 'Gmail',
+    username: 'john.doe@gmail.com',
+    description: 'Cuenta de correo personal',
+    iconName: 'mail',
   },
   {
     id: '2',
-    title: 'Transporte',
-    description: 'Viaje en autobús',
-    iconName: 'truck',
+    title: 'Facebook',
+    username: 'john.doe',
+    description: 'Cuenta de red social',
+    iconName: 'facebook',
   },
   {
     id: '3',
-    title: 'Entretenimiento',
-    description: 'Entradas para el cine',
-    iconName: 'film',
+    title: 'GitHub',
+    username: 'johndoe',
+    description: 'Cuenta para repositorios de código',
+    iconName: 'github',
   },
   {
     id: '4',
-    title: 'Salud',
-    description: 'Consulta médica',
-    iconName: 'heart',
+    title: 'Banco Principal',
+    username: 'johndoe-bank',
+    description: 'Cuenta de ahorros',
+    iconName: 'dollar-sign',
   },
   {
     id: '5',
-    title: 'Educación',
-    description: 'Libros para el curso',
-    iconName: 'book-open',
+    title: 'Sitio Web Personal',
+    username: 'admin',
+    description: 'Credenciales del CMS',
+    iconName: 'globe',
   },
   {
     id: '6',
-    title: 'Facturas',
-    description: 'Pago de servicio de internet',
-    iconName: 'file-text',
+    title: 'Twitter / X',
+    username: '@johndoe',
+    description: 'Cuenta de microblogging',
+    iconName: 'twitter',
   },
   {
     id: '7',
-    title: 'Regalos',
-    description: 'Regalo de cumpleaños',
-    iconName: 'gift',
+    title: 'Instagram',
+    username: 'john.doe.pics',
+    description: 'Cuenta para compartir fotos',
+    iconName: 'instagram',
   },
   {
     id: '8',
-    title: 'Viajes',
-    description: 'Boletos de avión',
-    iconName: 'send',
+    title: 'LinkedIn',
+    username: 'johndoe-professional',
+    description: 'Perfil profesional',
+    iconName: 'linkedin',
   },
   {
     id: '9',
-    title: 'Mascotas',
-    description: 'Comida para el perro',
-    iconName: 'github', // just an example icon
+    title: 'Netflix',
+    username: 'john.doe@email.com',
+    description: 'Cuenta de streaming',
+    iconName: 'tv',
   },
 ]

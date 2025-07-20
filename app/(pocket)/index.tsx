@@ -27,6 +27,7 @@ export default function Home() {
 
           <Card
             title={item.title}
+            username={item.username}
             description={item.description}
             iconName={item.iconName}
             onPress={() => handleCardPress(item)}

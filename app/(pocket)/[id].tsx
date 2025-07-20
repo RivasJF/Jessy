@@ -6,9 +6,10 @@ import { StyleSheet, Text, View } from 'react-native'
 
 export default function CardDetail() {
   // Obtener los parámetros pasados desde la pantalla Home
-  const { id, title, description, iconName } = useLocalSearchParams<{
+  const { id, title, username, description, iconName } = useLocalSearchParams<{
     id: string
     title: string
+    username: string
     description: string
     iconName: React.ComponentProps<typeof Feather>['name']
   }>()
@@ -33,6 +34,7 @@ export default function CardDetail() {
         <View style={styles.content}>
           {iconName && <Feather name={iconName} size={80} color="#2bb77aff" style={styles.icon} />}
           <Text style={styles.title}> {title} (ID: {id}) </Text>
+          <Text style={styles.username}> {username} </Text>
           <Text style={styles.description}> {description} </Text>
         </View>
 
@@ -63,6 +65,11 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
     marginBottom: 12,
+  },
+  username: {
+    color: '#4e94c9ff',
+    fontSize: 20,
+    textAlign: 'center',
   },
   description: {
     color: '#ccc',
