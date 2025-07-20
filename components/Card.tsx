@@ -14,13 +14,16 @@ type CardProps = {
 export default function Card({ title, description, iconName, onPress }: CardProps) {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
+
       <View style={styles.iconContainer}>
         <Feather name={iconName} size={24} color="#2bb77aff" />
       </View>
+
       <View style={styles.textContainer}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.description}>{description}</Text>
+        <Text style={styles.title}> {title} </Text>
+        <Text style={styles.description}> {description} </Text>
       </View>
+
     </TouchableOpacity>
   )
 }

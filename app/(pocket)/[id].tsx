@@ -27,15 +27,17 @@ export default function CardDetail() {
     <>
       {/* Configura dinámicamente el título de la cabecera */}
       <Stack.Screen options={{ title: title || 'Detalle'}} />
+
       <Container style={styles.container}>
+
         <View style={styles.content}>
           {iconName && <Feather name={iconName} size={80} color="#2bb77aff" style={styles.icon} />}
-          <Text style={styles.title}>
-            {title} (ID: {id})
-          </Text>
-          <Text style={styles.description}>{description}</Text>
+          <Text style={styles.title}> {title} (ID: {id}) </Text>
+          <Text style={styles.description}> {description} </Text>
         </View>
+
       </Container>
+
     </>
   )
 }

@@ -9,6 +9,7 @@ import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 export default function Home() {
   const router = useRouter();
 
+  {/* Función para manejar el toque en una tarjeta */}
   const handleCardPress = (item: MockDataItem) => {
     router.push({
       pathname: `/(pocket)/[id]`,
@@ -22,13 +23,15 @@ export default function Home() {
       {/* Lista de tarjetas */}
       <FlatList
         data={mockData}
-        renderItem={({ item }) => (
+        renderItem={ ({ item }) => (
+
           <Card
             title={item.title}
             description={item.description}
             iconName={item.iconName}
             onPress={() => handleCardPress(item)}
           />
+
         )}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
