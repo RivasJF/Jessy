@@ -21,6 +21,7 @@ export default function PocketLayout() {
       }}>
       <Stack.Screen name="index" options={{ title: 'Home' }} />
       <Stack.Screen name="create" options={{ title: 'Create', presentation: 'modal' }} />
+      <Stack.Screen name="[id]" options={{headerShown: false}}/>
     </Stack>
   )
 }
