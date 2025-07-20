@@ -11,7 +11,7 @@ export default function Login() {
 
   const handleLogin = () => {
     login();
-    router.replace('/'); // o directamente '/(app)' si tienes una ruta principal
+    router.replace('/(pocket)'); // o directamente '/(app)' si tienes una ruta principal
   };
   return (
     <Container>

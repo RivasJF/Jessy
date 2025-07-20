@@ -1,10 +1,26 @@
-import { Stack } from 'expo-router'
+import Button from '@/components/Button'
+import { useAuth } from '@/context/AuthContext'
+import { Stack, useRouter } from 'expo-router'
 import React from 'react'
 
-export default function PocketLoyaut() {
+export default function PocketLayout() {
+  const { logout } = useAuth()
+  const router = useRouter()
+
+  const handleLogout = () => {
+    logout()
+    router.replace('/(auth)/login')
+  }
+
   return (
-    <Stack>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: '#222222' },
+        headerTintColor: '#fff',
+        headerRight: () => <Button title="Logout" onPress={handleLogout} style={{backgroundColor: '#2bb77aff' }} />,
+      }}>
+      <Stack.Screen name="index" options={{ title: 'Home' }} />
+      <Stack.Screen name="create" options={{ title: 'Create', presentation: 'modal' }} />
     </Stack>
   )
 }
