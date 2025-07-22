@@ -12,7 +12,11 @@ export default function Home() {
   const handleCardPress = (item: MockDataItem) => {
     router.push({
       pathname: `/(pocket)/[id]`,
-      params: { ...item },
+      params: { 
+        ...item,
+        // Convertimos el array de objetos a un string para poder pasarlo como parámetro
+        additionalFields: JSON.stringify(item.additionalFields)
+      },
     });
   };
 

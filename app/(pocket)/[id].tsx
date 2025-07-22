@@ -1,19 +1,34 @@
 import Container from '@/components/Conteiner'
+import { AdditionalField } from '@/mockData'
 import { Feather } from '@expo/vector-icons'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
-import React from 'react'
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React, { useMemo, useState } from 'react'
+import { Alert, Clipboard, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+
+// Mapeo para mostrar etiquetas amigables e iconos para cada tipo de campo
+const fieldTypeDetails: { [key: string]: { label: string; icon: React.ComponentProps<typeof Feather>['name'] } } = {
+  pin: { label: 'PIN', icon: 'lock' },
+  password: { label: 'Contraseña', icon: 'key' },
+  email: { label: 'Email Secundario', icon: 'mail' },
+  phone: { label: 'Teléfono', icon: 'phone' },
+  url: { label: 'URL/Link', icon: 'link' },
+  note: { label: 'Nota', icon: 'edit-3' },
+  code: { label: 'Código', icon: 'hash' },
+  custom: { label: 'Personalizado', icon: 'plus' },
+};
 
 export default function CardDetail() {
   const router = useRouter()
+  const [visibleFields, setVisibleFields] = useState<{[key: number]: boolean}>({})
   
   // Obtener los parámetros pasados desde la pantalla Home
-  const { id, title, username, description, iconName } = useLocalSearchParams<{
+  const { id, title, username, description, iconName, additionalFields: additionalFieldsString } = useLocalSearchParams<{
     id: string
     title: string
     username: string
     description: string
     iconName: React.ComponentProps<typeof Feather>['name']
+    additionalFields: string // Recibimos el array como un string JSON
   }>()
 
   // Si no se reciben los parámetros, muestra un mensaje de error o un estado de carga.
@@ -32,9 +47,26 @@ export default function CardDetail() {
     )
   }
 
-  const handleCopyUsername = () => {
-    // Aquí puedes agregar lógica para copiar al portapapeles
-    Alert.alert('Copiado', 'Username copiado al portapapeles')
+  // Parsear los campos adicionales de forma segura y memoizada
+  const additionalFields = useMemo((): AdditionalField[] => {
+    if (!additionalFieldsString) return []
+    try {
+      return JSON.parse(additionalFieldsString)
+    } catch (e) {
+      console.error("Error al parsear additionalFields:", e)
+      return []
+    }
+  }, [additionalFieldsString])
+
+  const handleCopy = (value: string, label: string) => {
+    Clipboard.setString(value)
+    Alert.alert('Copiado', `${label} copiado al portapapeles`)
+  }
+
+  const toggleFieldVisibility = (index: number) => {
+    setVisibleFields(prev => ({
+      ...prev, [index]: !prev[index]
+    }))
   }
 
   const handleEdit = () => {
@@ -86,8 +118,8 @@ export default function CardDetail() {
                   <Text style={styles.infoLabel}>Usuario</Text>
                 </View>
                 <View style={styles.usernameContainer}>
-                  <Text style={styles.username}>{username}</Text>
-                  <TouchableOpacity style={styles.copyButton}onPress={handleCopyUsername}>
+                  <Text style={styles.infoValueText}>{username}</Text>
+                  <TouchableOpacity style={styles.copyButton} onPress={() => handleCopy(username, 'Usuario')}>
                     <Feather name="copy" size={16} color="#666" />
                   </TouchableOpacity>
                 </View>
@@ -99,7 +131,7 @@ export default function CardDetail() {
                     <Feather name="info" size={18} color="#10b981" />
                     <Text style={styles.infoLabel}>Descripción</Text>
                   </View>
-                  <Text style={styles.description}>{description}</Text>
+                  <Text style={styles.infoValueText}>{description}</Text>
                 </View>
               )}
 
@@ -108,13 +140,52 @@ export default function CardDetail() {
                   <Feather name="calendar" size={18} color="#10b981" />
                   <Text style={styles.infoLabel}>Creado</Text>
                 </View>
-                <Text style={styles.dateText}>
+                <Text style={styles.infoValueText}>
                   {new Date().toLocaleDateString('es-ES')}
                 </Text>
               </View>
               
             </View>
           </View>
+
+          {/* Sección de Campos Adicionales */}
+          {additionalFields.length > 0 && (
+            <View style={styles.additionalInfoSection}>
+              <Text style={styles.sectionTitle}>Detalles Adicionales</Text>
+              <View style={styles.infoCard}>
+                {additionalFields.map((field, index) => {
+                  const details = fieldTypeDetails[field.type] || { label: field.type, icon: 'help-circle' }
+                  const isSecure = field.type === 'password' || field.type === 'pin'
+                  const isVisible = visibleFields[index]
+                  const displayValue = isSecure && !isVisible ? '••••••••' : field.value
+
+                  return (
+                    <View style={styles.infoRow} key={index}>
+                      <View style={styles.infoLabelContainer}>
+                        <Feather name={details.icon} size={18} color="#10b981" />
+                        <Text style={styles.infoLabel}>{details.label}</Text>
+                      </View>
+                      <View style={styles.usernameContainer}>
+                        <Text style={[styles.infoValueText, field.type === 'note' && styles.noteText]}>
+                          {displayValue}
+                        </Text>
+                        <View style={styles.fieldActions}>
+                          {isSecure && (
+                            <TouchableOpacity style={styles.copyButton} onPress={() => toggleFieldVisibility(index)}>
+                              <Feather name={isVisible ? 'eye-off' : 'eye'} size={16} color="#666" />
+                            </TouchableOpacity>
+                          )}
+                          <TouchableOpacity style={styles.copyButton} onPress={() => handleCopy(field.value, details.label)}>
+                            <Feather name="copy" size={16} color="#666" />
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    </View>
+                  )
+                })}
+              </View>
+            </View>
+          )}
 
           {/* Acciones rápidas */}
           <View style={styles.actionsSection}>
@@ -242,23 +313,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  username: {
-    color: '#5a9fd4',
+  infoValueText: {
+    color: '#e0e0e0',
     fontSize: 18,
     fontWeight: '500',
     flex: 1,
+    lineHeight: 24,
+  },
+  noteText: {
+    fontStyle: 'italic',
+    color: '#b0b0b0',
   },
   copyButton: {
     padding: 8,
   },
-  description: {
-    color: '#b0b0b0',
-    fontSize: 16,
-    lineHeight: 22,
+  fieldActions: {
+    flexDirection: 'row',
   },
-  dateText: {
-    color: '#b0b0b0',
-    fontSize: 16,
+  additionalInfoSection: {
+    marginBottom: 32,
   },
   actionsSection: {
     marginBottom: 20,
