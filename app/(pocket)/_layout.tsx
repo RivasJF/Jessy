@@ -17,25 +17,57 @@ export default function PocketLayout() {
   return (
     <>
     <SQLiteProvider
-            databaseName='DataTag.db'
-            onInit={async (db) => {
-              await db.execAsync(`
-    CREATE TABLE IF NOT EXISTS cuentas (
-      id TEXT PRIMARY KEY,
-      title TEXT NOT NULL,
-      username TEXT NOT NULL,
-      description TEXT,
-      icon TEXT
-    );
-    
-    CREATE TABLE IF NOT EXISTS campos_adicionales (
-      id TEXT PRIMARY KEY,
-      cuenta_id TEXT NOT NULL,
-      type TEXT NOT NULL,
-      value TEXT,
-      FOREIGN KEY (cuenta_id) REFERENCES cuentas(id) ON DELETE CASCADE
-    );
-    `)}}>
+      databaseName="cuentas.db"
+      onInit={async (db) => {
+        // 1️⃣ Habilitar claves foráneas como recomienda el video
+        await db.runAsync('PRAGMA foreign_keys = ON;');
+
+        // 2️⃣ Crear tablas de cuentas y campos adicionales
+        await db.runAsync(`
+          CREATE TABLE IF NOT EXISTS cuentas (
+            id TEXT PRIMARY KEY,
+            title TEXT NOT NULL,
+            username TEXT NOT NULL,
+            description TEXT,
+            icon TEXT
+          );
+        `);
+
+        await db.runAsync(`
+          CREATE TABLE IF NOT EXISTS campos_adicionales (
+            id TEXT PRIMARY KEY,
+            cuenta_id TEXT NOT NULL,
+            type TEXT NOT NULL,
+            value TEXT,
+            FOREIGN KEY (cuenta_id) REFERENCES cuentas(id) ON DELETE CASCADE
+          );
+        `);
+
+        // 3️⃣ Insertar datos de ejemplo (solo si no existen)
+        const existe = await db.getFirstAsync<{ count: number }>(
+          'SELECT COUNT(*) AS count FROM cuentas WHERE id = ?;',
+          ['1']
+        );
+
+        if (!existe || existe.count === 0) {
+          await db.runAsync(
+            `INSERT INTO cuentas (id, title, username, description, icon)
+             VALUES (?, ?, ?, ?, ?)`,
+            ['1', 'Gmail', 'john.doe@gmail.com', 'Cuenta de correo personal', 'mail']
+          );
+          await db.runAsync(
+            `INSERT INTO campos_adicionales (id, cuenta_id, type, value)
+             VALUES (?, ?, ?, ?)`,
+            ['field-1', '1', 'password', 'gmailP@ssw0rd!']
+          );
+          await db.runAsync(
+            `INSERT INTO campos_adicionales (id, cuenta_id, type, value)
+             VALUES (?, ?, ?, ?)`,
+            ['field-2', '1', 'phone', '+1 555-000-1111']
+          );
+        }
+      }}
+    >
     <Stack
       screenOptions={{
         headerStyle: { 
