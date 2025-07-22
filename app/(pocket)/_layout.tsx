@@ -1,7 +1,9 @@
 import Button from '@/components/Button'
 import { useAuth } from '@/context/AuthContext'
 import { Stack, useRouter } from 'expo-router'
+import { SQLiteProvider } from 'expo-sqlite'
 import React from 'react'
+
 
 export default function PocketLayout() {
   const { logout } = useAuth()
@@ -13,6 +15,27 @@ export default function PocketLayout() {
   }
 
   return (
+    <>
+    <SQLiteProvider
+            databaseName='DataTag.db'
+            onInit={async (db) => {
+              await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS cuentas (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      username TEXT NOT NULL,
+      description TEXT,
+      icon TEXT
+    );
+    
+    CREATE TABLE IF NOT EXISTS campos_adicionales (
+      id TEXT PRIMARY KEY,
+      cuenta_id TEXT NOT NULL,
+      type TEXT NOT NULL,
+      value TEXT,
+      FOREIGN KEY (cuenta_id) REFERENCES cuentas(id) ON DELETE CASCADE
+    );
+    `)}}>
     <Stack
       screenOptions={{
         headerStyle: { 
@@ -56,5 +79,7 @@ export default function PocketLayout() {
           headerRight: () => null // Oculta el botón Exit en la página create
         }} />
     </Stack>
+    </SQLiteProvider>
+    </>
   )
 }

@@ -2,6 +2,7 @@ import Container from '@/components/Conteiner'
 import { AdditionalField } from '@/mockData'
 import { Feather } from '@expo/vector-icons'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
+import { useSQLiteContext } from 'expo-sqlite'
 import React, { useMemo, useState } from 'react'
 import { Alert, Clipboard, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
@@ -84,7 +85,8 @@ export default function CardDetail() {
     })
   }
 
-  const handleDelete = () => {
+const db = useSQLiteContext()
+  const handleDelete = async () => {
     Alert.alert(
       'Eliminar cuenta',
       '¿Estás seguro de que quieres eliminar esta cuenta?',
@@ -93,11 +95,21 @@ export default function CardDetail() {
         { 
           text: 'Eliminar', 
           style: 'destructive',
-          onPress: () => {
-            // Aquí agregarías la lógica para eliminar
-            Alert.alert('Eliminado', 'Cuenta eliminada exitosamente', [
-              { text: 'OK', onPress: () => router.back() }
-            ])
+          onPress: async () => {
+            try {
+            const res = await db.getFirstAsync<{ resultado: number }>('SELECT 1 + 1 AS resultado;');
+
+            if (res) {
+              Alert.alert('Eliminado', `Cuenta eliminada. Resultado: ${res.resultado}`, [
+                { text: 'OK', onPress: () => router.back() }
+              ]);
+            } else {
+              Alert.alert('Sin resultado', 'La consulta no devolvió datos.');
+            }
+          } catch (err) {
+            console.error('Error en la consulta:', err);
+            Alert.alert('Error', 'No se pudo ejecutar la operación.');
+          }
           }
         }
       ]
