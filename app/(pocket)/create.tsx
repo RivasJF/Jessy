@@ -2,6 +2,7 @@ import Card from '@/components/Card'
 import Container from '@/components/Conteiner'
 import { Feather } from '@expo/vector-icons'
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useSQLiteContext } from 'expo-sqlite'
 import React, { useEffect, useRef, useState } from 'react'; // Import useRef
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 
@@ -26,6 +27,7 @@ const fieldTypes = [
 
 export default function CreateTab() {
   const router = useRouter()
+  const db = useSQLiteContext();
   const params = useLocalSearchParams() // Get parameters
 
   const [selectedIcon, setSelectedIcon] = useState<string>('github')
@@ -91,44 +93,57 @@ export default function CreateTab() {
   }, [params.id, params.title, params.username, params.description, params.iconName, params.additionalFields]); // Dependencies: all params that influence initial state
 
 
-  const handleSave = () => {
-    if (!formData.title.trim() || !formData.username.trim()) {
-      Alert.alert('Error', 'Por favor completa al menos el título y username')
-      return
-    }
-    
-    // Filtrar campos adicionales que tengan valor y mapear a la estructura simplificada
-    const additionalData = additionalFields
-      .filter(field => field.value.trim() !== '')
-      .map(field => ({
-        // When saving, ensure the ID is included if it's an existing field
-        id: field.id, // Preserve existing ID
-        type: field.type,
-        value: field.value
-      }))
-    
-    // Determine if it's an edit or a new creation
-    const isEditing = !!params.id; // If params.id exists, it's an edit
+ const handleSave = async () => {
+  if (!formData.title.trim() || !formData.username.trim()) {
+    Alert.alert('Error', 'Por favor completa al menos el título y username');
+    return;
+  }
 
-    const dataToSave = {
-      id: isEditing ? params.id : Date.now().toString(), // Use existing ID or generate new
-      ...formData,
-      icon: selectedIcon,
-      additionalFields: additionalData
-    }
-    
-    console.log('Datos a guardar:', dataToSave)
+  const isEditing = !!params.id;
+const generatedId = isEditing
+  ? Array.isArray(params.id) ? params.id[0] : params.id
+  : Date.now().toString();
+
+
+  try {
+    await db.runAsync('PRAGMA foreign_keys = ON;');
 
     if (isEditing) {
-        Alert.alert('Éxito', 'Cuenta actualizada exitosamente', [
-            { text: 'OK', onPress: () => router.back() }
-        ])
+      // 📝 Actualiza cuenta existente
+      await db.runAsync(
+        `UPDATE cuentas SET title = ?, username = ?, description = ?, icon = ? WHERE id = ?`,
+        [formData.title, formData.username, formData.description, selectedIcon, generatedId]
+      );
+
+      // Elimina campos previos y reinserta (simplificación)
+      await db.runAsync(`DELETE FROM campos_adicionales WHERE cuenta_id = ?`, [generatedId]);
     } else {
-        Alert.alert('Éxito', 'Cuenta creada exitosamente', [
-            { text: 'OK', onPress: () => router.back() }
-        ])
+      // 🆕 Inserta nueva cuenta
+      await db.runAsync(
+        `INSERT INTO cuentas (id, title, username, description, icon)
+         VALUES (?, ?, ?, ?, ?)`,
+        [generatedId, formData.title, formData.username, formData.description, selectedIcon]
+      );
     }
+
+    // Inserta campos adicionales
+    const validFields = additionalFields.filter(field => field.value.trim() !== '');
+    for (const field of validFields) {
+      await db.runAsync(
+        `INSERT INTO campos_adicionales (id, cuenta_id, type, value)
+         VALUES (?, ?, ?, ?)`,
+        [field.id, generatedId, field.type, field.value]
+      );
+    }
+
+    Alert.alert('Éxito', isEditing ? 'Cuenta actualizada' : 'Cuenta creada', [
+      { text: 'OK', onPress: () => router.back() }
+    ]);
+  } catch (err) {
+    console.error('Error al guardar:', err);
+    Alert.alert('Error', 'No se pudo guardar la cuenta');
   }
+};
 
   const addAdditionalField = (fieldType: typeof fieldTypes[0]) => {
     const newField = {
