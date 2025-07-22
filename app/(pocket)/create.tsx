@@ -12,6 +12,18 @@ const availableIcons = [
   'phone', 'message-circle', 'camera', 'music', 'video', 'book'
 ]
 
+// Tipos de campos adicionales disponibles
+const fieldTypes = [
+  { key: 'pin', label: 'PIN', icon: 'lock' },
+  { key: 'password', label: 'Contraseña', icon: 'key' },
+  { key: 'email', label: 'Email Secundario', icon: 'mail' },
+  { key: 'phone', label: 'Teléfono', icon: 'phone' },
+  { key: 'url', label: 'URL/Link', icon: 'link' },
+  { key: 'note', label: 'Nota', icon: 'edit-3' },
+  { key: 'code', label: 'Código', icon: 'hash' },
+  { key: 'custom', label: 'Campo Personalizado', icon: 'plus' }
+]
+
 export default function CreateTab() {
   const router = useRouter()
   const [selectedIcon, setSelectedIcon] = useState<string>('github')
@@ -20,6 +32,19 @@ export default function CreateTab() {
     username: '',
     description: ''
   })
+  
+  // Estado para campos adicionales
+  const [additionalFields, setAdditionalFields] = useState<Array<{
+    id: string
+    type: string
+    value: string
+  }>>([])
+  
+  // Estado para controlar la visibilidad de campos sensibles
+  const [visibleFields, setVisibleFields] = useState<{[key: string]: boolean}>({})
+  
+  // Estado para mostrar selector de tipo de campo
+  const [showFieldTypeSelector, setShowFieldTypeSelector] = useState(false)
 
   const handleSave = () => {
     if (!formData.title.trim() || !formData.username.trim()) {
@@ -27,10 +52,61 @@ export default function CreateTab() {
       return
     }
     
-    // Aquí puedes agregar la lógica para guardar los datos
+    // Filtrar campos adicionales que tengan valor y mapear a la estructura simplificada
+    const additionalData = additionalFields
+      .filter(field => field.value.trim() !== '')
+      .map(field => ({
+        type: field.type,
+        value: field.value
+      }))
+    
+    // Aquí puedes agregar la lógica para guardar los datos incluyendo los campos adicionales
+    const dataToSave = {
+      ...formData,
+      icon: selectedIcon,
+      additionalFields: additionalData
+    }
+    
+    console.log('Datos a guardar:', dataToSave)
     Alert.alert('Éxito', 'Cuenta creada exitosamente', [
       { text: 'OK', onPress: () => router.back() }
     ])
+  }
+
+  const addAdditionalField = (fieldType: typeof fieldTypes[0]) => {
+    const newField = {
+      id: Date.now().toString(),
+      type: fieldType.key,
+      value: ''
+    }
+    
+    setAdditionalFields([...additionalFields, newField])
+    setShowFieldTypeSelector(false)
+  }
+
+  const updateAdditionalField = (id: string, value: string) => {
+    setAdditionalFields(prev => 
+      prev.map(item => 
+        item.id === id ? { ...item, value } : item
+      )
+    )
+  }
+
+  const removeAdditionalField = (id: string) => {
+    setAdditionalFields(prev => prev.filter(item => item.id !== id))
+    // Limpiar el estado de visibilidad para este campo
+    setVisibleFields(prev => {
+      const newVisible = { ...prev }
+      delete newVisible[id]
+      return newVisible
+    })
+  }
+
+  const toggleFieldVisibility = (id: string) => {
+    setVisibleFields(prev => ({
+      ...prev,
+      [id]: !prev[id]
+    }))
   }
 
   return (
@@ -44,11 +120,11 @@ export default function CreateTab() {
         <View style={styles.previewSection}>
           <Text style={styles.sectionTitle}>Vista Previa</Text>
           <Card
-                      title={formData.title || 'Título'}
-                      username={formData.username || 'username'}
-                      description={formData.description || 'Descripción'}
-                      iconName={selectedIcon as any}
-            />
+            title={formData.title || 'Título'}
+            username={formData.username || 'username'}
+            description={formData.description || 'Descripción'}
+            iconName={selectedIcon as any}
+          />
         </View>
 
         {/* Selector de ícono */}
@@ -76,7 +152,7 @@ export default function CreateTab() {
 
         {/* Formulario */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Información</Text>
+          <Text style={styles.sectionTitle}>Información Básica</Text>
           
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>Título *</Text>
@@ -114,6 +190,90 @@ export default function CreateTab() {
           </View>
         </View>
 
+        {/* Campos Adicionales */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Campos Adicionales</Text>
+            <TouchableOpacity 
+              style={styles.addFieldButton}
+              onPress={() => setShowFieldTypeSelector(true)}
+            >
+              <Feather name="plus" size={20} color="#10b981" />
+              <Text style={styles.addFieldText}>Agregar Campo</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Selector de tipo de campo */}
+          {showFieldTypeSelector && (
+            <View style={styles.fieldTypeSelector}>
+              <Text style={styles.fieldTypeSelectorTitle}>Selecciona el tipo de campo:</Text>
+              {fieldTypes.map((fieldType) => (
+                <TouchableOpacity
+                  key={fieldType.key}
+                  style={styles.fieldTypeOption}
+                  onPress={() => addAdditionalField(fieldType)}
+                >
+                  <Feather name={fieldType.icon as any} size={18} color="#4f7cff" />
+                  <Text style={styles.fieldTypeOptionText}>{fieldType.label}</Text>
+                </TouchableOpacity>
+              ))}
+              <TouchableOpacity 
+                style={styles.cancelFieldTypeButton}
+                onPress={() => setShowFieldTypeSelector(false)}
+              >
+                <Text style={styles.cancelFieldTypeText}>Cancelar</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {/* Campos adicionales creados */}
+          {additionalFields.map((field) => {
+            const fieldTypeInfo = fieldTypes.find(ft => ft.key === field.type)
+            const isSecure = ['pin', 'password'].includes(field.type)
+            const isNote = field.type === 'note'
+            const isVisible = visibleFields[field.id]
+            
+            return (
+              <View key={field.id} style={styles.additionalFieldContainer}>
+                <View style={styles.additionalFieldHeader}>
+                  <Text style={styles.inputLabel}>{fieldTypeInfo?.label || field.type}</Text>
+                  <TouchableOpacity
+                    style={styles.removeFieldButton}
+                    onPress={() => removeAdditionalField(field.id)}
+                  >
+                    <Feather name="x" size={18} color="#ef4444" />
+                  </TouchableOpacity>
+                </View>
+                
+                <View style={styles.inputContainer}>
+                  <TextInput
+                    style={[styles.input, isSecure && styles.secureInput]}
+                    value={field.value}
+                    onChangeText={(text) => updateAdditionalField(field.id, text)}
+                    placeholder={`Ingresa ${fieldTypeInfo?.label.toLowerCase() || field.type}`}
+                    placeholderTextColor="#666"
+                    secureTextEntry={isSecure && !isVisible}
+                    multiline={isNote}
+                    numberOfLines={isNote ? 2 : 1}
+                  />
+                  {isSecure && (
+                    <TouchableOpacity
+                      style={styles.visibilityButton}
+                      onPress={() => toggleFieldVisibility(field.id)}
+                    >
+                      <Feather 
+                        name={isVisible ? "eye-off" : "eye"} 
+                        size={18} 
+                        color="#666" 
+                      />
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+            )
+          })}
+        </View>
+
         {/* Botones */}
         <View style={styles.buttonContainer}>
           <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={() => router.back()}>
@@ -142,17 +302,19 @@ const styles = StyleSheet.create({
   section: {
     marginBottom: 32,
   },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
   sectionTitle: {
     color: '#ffffff',
     fontSize: 18,
     fontWeight: '600',
-    marginBottom: 16,
   },
   previewSection: {
     marginBottom: 32,
-  },
-  previewTextContainer: {
-    flex: 1,
   },
   iconScrollContainer: {
     paddingHorizontal: 8,
@@ -167,7 +329,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: 'transparent',
-    marginRight: 12, // Espacio entre iconos para el scroll horizontal
+    marginRight: 12,
   },
   iconOptionSelected: {
     borderColor: '#4f7cff',
@@ -190,10 +352,101 @@ const styles = StyleSheet.create({
     fontSize: 16,
     borderWidth: 1,
     borderColor: '#3a3a3a',
+    flex: 1,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  secureInput: {
+    paddingRight: 50, // Espacio para el botón de visibilidad
+  },
+  visibilityButton: {
+    position: 'absolute',
+    right: 12,
+    top: '50%',
+    transform: [{ translateY: -9 }],
+    padding: 4,
+    zIndex: 1,
   },
   textArea: {
     height: 80,
     textAlignVertical: 'top',
+  },
+  addFieldButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#10b981',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    gap: 6,
+  },
+  addFieldText: {
+    color: '#10b981',
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  fieldTypeSelector: {
+    backgroundColor: '#2a2a2a',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
+  },
+  fieldTypeSelectorTitle: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '500',
+    marginBottom: 12,
+  },
+  fieldTypeOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    borderRadius: 8,
+    marginBottom: 4,
+    gap: 12,
+  },
+  fieldTypeOptionText: {
+    color: '#ffffff',
+    fontSize: 15,
+  },
+  cancelFieldTypeButton: {
+    alignSelf: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    marginTop: 8,
+  },
+  cancelFieldTypeText: {
+    color: '#666',
+    fontSize: 14,
+  },
+  additionalFieldContainer: {
+    backgroundColor: '#2a2a2a',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
+  },
+  additionalFieldHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  removeFieldButton: {
+    padding: 4,
+  },
+  customLabelInput: {
+    marginBottom: 12,
+    fontSize: 14,
   },
   buttonContainer: {
     flexDirection: 'row',
