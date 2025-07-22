@@ -70,8 +70,18 @@ export default function CardDetail() {
   }
 
   const handleEdit = () => {
-    // Navegación a pantalla de edición (cuando la implementes)
-    Alert.alert('Editar', 'Funcionalidad de edición próximamente')
+    // Navegación a la pantalla de edición (create.tsx) pasando los datos actuales
+    router.push({
+      pathname: '/(pocket)/create', // Asegúrate de que esta ruta sea correcta para tu archivo create.tsx
+      params: {
+        id, // Pasa el ID para indicar que es una edición
+        title,
+        username,
+        description,
+        iconName,
+        additionalFields: JSON.stringify(additionalFields), // Pasa como string JSON
+      },
+    })
   }
 
   const handleDelete = () => {

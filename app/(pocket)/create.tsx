@@ -1,8 +1,8 @@
 import Card from '@/components/Card'
 import Container from '@/components/Conteiner'
 import { Feather } from '@expo/vector-icons'
-import { useRouter } from 'expo-router'
-import React, { useState } from 'react'
+import { useLocalSearchParams, useRouter } from 'expo-router'
+import React, { useEffect, useRef, useState } from 'react'; // Import useRef
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 
 // Lista de iconos disponibles para seleccionar
@@ -26,6 +26,8 @@ const fieldTypes = [
 
 export default function CreateTab() {
   const router = useRouter()
+  const params = useLocalSearchParams() // Get parameters
+
   const [selectedIcon, setSelectedIcon] = useState<string>('github')
   const [formData, setFormData] = useState({
     title: '',
@@ -46,6 +48,49 @@ export default function CreateTab() {
   // Estado para mostrar selector de tipo de campo
   const [showFieldTypeSelector, setShowFieldTypeSelector] = useState(false)
 
+  // Add a ref to track if the component has been initialized from params
+  const isInitialized = useRef(false);
+
+  // Use useEffect to populate form if editing
+  useEffect(() => {
+    // Only run this effect if params.id exists and it hasn't been initialized yet
+    // or if params.id changes (meaning we're loading a different card for edit)
+    if (params.id && !isInitialized.current) {
+      setFormData({
+        title: params.title as string || '',
+        username: params.username as string || '',
+        description: params.description as string || ''
+      })
+      setSelectedIcon(params.iconName as string || 'github')
+
+      if (params.additionalFields) {
+        try {
+          const parsedFields = JSON.parse(params.additionalFields as string).map((field: any, index: number) => ({
+            // Use existing ID if available, otherwise generate a stable one based on index
+            // This is crucial to prevent infinite loops if source data lacks stable IDs
+            id: field.id || `initial-field-${index}`, // Stable ID for initial parse
+            type: field.type,
+            value: field.value
+          }))
+          setAdditionalFields(parsedFields)
+        } catch (e) {
+          console.error("Error parsing additional fields from params:", e)
+        }
+      }
+      isInitialized.current = true; // Mark as initialized
+    } else if (!params.id && isInitialized.current) {
+      // If navigating to /create without an ID (new creation) after an edit,
+      // reset the form and initialization flag for a clean slate.
+      isInitialized.current = false;
+      setFormData({ title: '', username: '', description: '' });
+      setSelectedIcon('github');
+      setAdditionalFields([]);
+      setVisibleFields({});
+      setShowFieldTypeSelector(false);
+    }
+  }, [params.id, params.title, params.username, params.description, params.iconName, params.additionalFields]); // Dependencies: all params that influence initial state
+
+
   const handleSave = () => {
     if (!formData.title.trim() || !formData.username.trim()) {
       Alert.alert('Error', 'Por favor completa al menos el título y username')
@@ -56,26 +101,38 @@ export default function CreateTab() {
     const additionalData = additionalFields
       .filter(field => field.value.trim() !== '')
       .map(field => ({
+        // When saving, ensure the ID is included if it's an existing field
+        id: field.id, // Preserve existing ID
         type: field.type,
         value: field.value
       }))
     
-    // Aquí puedes agregar la lógica para guardar los datos incluyendo los campos adicionales
+    // Determine if it's an edit or a new creation
+    const isEditing = !!params.id; // If params.id exists, it's an edit
+
     const dataToSave = {
+      id: isEditing ? params.id : Date.now().toString(), // Use existing ID or generate new
       ...formData,
       icon: selectedIcon,
       additionalFields: additionalData
     }
     
     console.log('Datos a guardar:', dataToSave)
-    Alert.alert('Éxito', 'Cuenta creada exitosamente', [
-      { text: 'OK', onPress: () => router.back() }
-    ])
+
+    if (isEditing) {
+        Alert.alert('Éxito', 'Cuenta actualizada exitosamente', [
+            { text: 'OK', onPress: () => router.back() }
+        ])
+    } else {
+        Alert.alert('Éxito', 'Cuenta creada exitosamente', [
+            { text: 'OK', onPress: () => router.back() }
+        ])
+    }
   }
 
   const addAdditionalField = (fieldType: typeof fieldTypes[0]) => {
     const newField = {
-      id: Date.now().toString(),
+      id: Date.now().toString(), // Generate a unique ID for the new field
       type: fieldType.key,
       value: ''
     }
@@ -94,7 +151,7 @@ export default function CreateTab() {
 
   const removeAdditionalField = (id: string) => {
     setAdditionalFields(prev => prev.filter(item => item.id !== id))
-    // Limpiar el estado de visibilidad para este campo
+    // Clear visibility state for this field
     setVisibleFields(prev => {
       const newVisible = { ...prev }
       delete newVisible[id]
