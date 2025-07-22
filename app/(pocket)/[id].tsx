@@ -117,8 +117,8 @@ export default function CardDetail() {
                   <Feather name="user" size={18} color="#10b981" />
                   <Text style={styles.infoLabel}>Usuario</Text>
                 </View>
-                <View style={styles.usernameContainer}>
-                  <Text style={styles.infoValueText}>{username}</Text>
+                <View style={styles.valueContainer}>
+                  <Text style={styles.infoValueText} numberOfLines={0} ellipsizeMode="tail">{username}</Text>
                   <TouchableOpacity style={styles.copyButton} onPress={() => handleCopy(username, 'Usuario')}>
                     <Feather name="copy" size={16} color="#666" />
                   </TouchableOpacity>
@@ -131,7 +131,7 @@ export default function CardDetail() {
                     <Feather name="info" size={18} color="#10b981" />
                     <Text style={styles.infoLabel}>Descripción</Text>
                   </View>
-                  <Text style={styles.infoValueText}>{description}</Text>
+                  <Text style={styles.infoValueText} numberOfLines={0}>{description}</Text>
                 </View>
               )}
 
@@ -165,8 +165,12 @@ export default function CardDetail() {
                         <Feather name={details.icon} size={18} color="#10b981" />
                         <Text style={styles.infoLabel}>{details.label}</Text>
                       </View>
-                      <View style={styles.usernameContainer}>
-                        <Text style={[styles.infoValueText, field.type === 'note' && styles.noteText]}>
+                      <View style={styles.valueContainer}>
+                        <Text 
+                          style={[styles.infoValueText, field.type === 'note' && styles.noteText]}
+                          numberOfLines={field.type === 'note' ? 0 : 1}
+                          ellipsizeMode="tail"
+                        >
                           {displayValue}
                         </Text>
                         <View style={styles.fieldActions}>
@@ -220,11 +224,13 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: '#181818',
     justifyContent: 'flex-start',
+    flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 8,
+    paddingHorizontal: 16,
     paddingVertical: 5,
     paddingBottom: 40,
+    flexGrow: 1,
   },
   errorContainer: {
     flex: 1,
@@ -291,14 +297,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#3a3a3a',
     marginHorizontal: 0,
+    width: '100%',
   },
   infoRow: {
     marginBottom: 20,
+    width: '100%',
   },
   infoLabelContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 8,
+    flexShrink: 0,
   },
   infoLabel: {
     color: '#10b981',
@@ -308,10 +317,12 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
-  usernameContainer: {
+  valueContainer: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
+    width: '100%',
+    flexWrap: 'nowrap',
   },
   infoValueText: {
     color: '#e0e0e0',
@@ -319,6 +330,8 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     flex: 1,
     lineHeight: 24,
+    marginRight: 8,
+    minWidth: 0, // Permite que el texto se contraiga
   },
   noteText: {
     fontStyle: 'italic',
@@ -326,9 +339,16 @@ const styles = StyleSheet.create({
   },
   copyButton: {
     padding: 8,
+    flexShrink: 0,
+    minWidth: 32,
+    minHeight: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   fieldActions: {
     flexDirection: 'row',
+    flexShrink: 0,
+    alignItems: 'flex-start',
   },
   additionalInfoSection: {
     marginBottom: 32,
@@ -346,6 +366,7 @@ const styles = StyleSheet.create({
   actionButtons: {
     flexDirection: 'row',
     gap: 12,
+    width: '100%',
   },
   actionButton: {
     flex: 1,
@@ -353,8 +374,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 16,
+    paddingHorizontal: 12,
     borderRadius: 12,
     gap: 8,
+    minWidth: 0, // Permite que los botones se contraigan
   },
   editButton: {
     backgroundColor: 'transparent',
