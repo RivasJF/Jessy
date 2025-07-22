@@ -15,7 +15,6 @@ export default function PocketLayout() {
   }
 
   return (
-    <>
     <SQLiteProvider
       databaseName="cuentas.db"
       onInit={async (db) => {
@@ -112,6 +111,5 @@ export default function PocketLayout() {
         }} />
     </Stack>
     </SQLiteProvider>
-    </>
   )
 }
