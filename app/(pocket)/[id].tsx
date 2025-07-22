@@ -3,7 +3,7 @@ import { AdditionalField } from '@/mockData'
 import { Feather } from '@expo/vector-icons'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useSQLiteContext } from 'expo-sqlite'
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Alert, Clipboard, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
 // Mapeo para mostrar etiquetas amigables e iconos para cada tipo de campo
@@ -20,16 +20,17 @@ const fieldTypeDetails: { [key: string]: { label: string; icon: React.ComponentP
 
 export default function CardDetail() {
   const router = useRouter()
-  const [visibleFields, setVisibleFields] = useState<{[key: number]: boolean}>({})
-  
+  const db = useSQLiteContext()
+  const [visibleFields, setVisibleFields] = useState<{ [key: number]: boolean }>({})
+  const [additionalFields, setAdditionalFields] = useState<AdditionalField[]>([]);
+
   // Obtener los parámetros pasados desde la pantalla Home
-  const { id, title, username, description, iconName, additionalFields: additionalFieldsString } = useLocalSearchParams<{
+  const { id, title, username, description, iconName} = useLocalSearchParams<{
     id: string
     title: string
     username: string
     description: string
     iconName: React.ComponentProps<typeof Feather>['name']
-    additionalFields: string // Recibimos el array como un string JSON
   }>()
 
   // Si no se reciben los parámetros, muestra un mensaje de error o un estado de carga.
@@ -48,16 +49,23 @@ export default function CardDetail() {
     )
   }
 
-  // Parsear los campos adicionales de forma segura y memoizada
-  const additionalFields = useMemo((): AdditionalField[] => {
-    if (!additionalFieldsString) return []
-    try {
-      return JSON.parse(additionalFieldsString)
-    } catch (e) {
-      console.error("Error al parsear additionalFields:", e)
-      return []
+  useEffect(() => {
+    const fetchFields = async () => {
+      try {
+        const campos = await db.getAllAsync<AdditionalField>(
+          'SELECT type, value FROM campos_adicionales WHERE cuenta_id = ?',
+          [id]
+        );
+        setAdditionalFields(campos);
+      } catch (error) {
+        console.error('Error al cargar campos adicionales:', error);
+      }
+    };
+
+    if (id) {
+      fetchFields();
     }
-  }, [additionalFieldsString])
+  }, [id]);
 
   const handleCopy = (value: string, label: string) => {
     Clipboard.setString(value)
@@ -85,31 +93,30 @@ export default function CardDetail() {
     })
   }
 
-const db = useSQLiteContext()
   const handleDelete = async () => {
     Alert.alert(
       'Eliminar cuenta',
       '¿Estás seguro de que quieres eliminar esta cuenta?',
       [
         { text: 'Cancelar', style: 'cancel' },
-        { 
-          text: 'Eliminar', 
+        {
+          text: 'Eliminar',
           style: 'destructive',
           onPress: async () => {
             try {
-            const res = await db.getFirstAsync<{ resultado: number }>('SELECT 1 + 1 AS resultado;');
+              const res = await db.getFirstAsync<{ resultado: number }>('SELECT 1 + 1 AS resultado;');
 
-            if (res) {
-              Alert.alert('Eliminado', `Cuenta eliminada. Resultado: ${res.resultado}`, [
-                { text: 'OK', onPress: () => router.back() }
-              ]);
-            } else {
-              Alert.alert('Sin resultado', 'La consulta no devolvió datos.');
+              if (res) {
+                Alert.alert('Eliminado', `Cuenta eliminada. Resultado: ${res.resultado}`, [
+                  { text: 'OK', onPress: () => router.back() }
+                ]);
+              } else {
+                Alert.alert('Sin resultado', 'La consulta no devolvió datos.');
+              }
+            } catch (err) {
+              console.error('Error en la consulta:', err);
+              Alert.alert('Error', 'No se pudo ejecutar la operación.');
             }
-          } catch (err) {
-            console.error('Error en la consulta:', err);
-            Alert.alert('Error', 'No se pudo ejecutar la operación.');
-          }
           }
         }
       ]
@@ -118,11 +125,11 @@ const db = useSQLiteContext()
 
   return (
     <>
-      <Stack.Screen options={{ title: title || 'Detalle',}} />
+      <Stack.Screen options={{ title: title || 'Detalle', }} />
 
       <Container style={styles.container}>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          
+
           {/* Header con ícono principal */}
           <View style={styles.headerSection}>
             <View style={styles.iconContainer}>
@@ -166,7 +173,7 @@ const db = useSQLiteContext()
                   {new Date().toLocaleDateString('es-ES')}
                 </Text>
               </View>
-              
+
             </View>
           </View>
 
@@ -188,7 +195,7 @@ const db = useSQLiteContext()
                         <Text style={styles.infoLabel}>{details.label}</Text>
                       </View>
                       <View style={styles.valueContainer}>
-                        <Text 
+                        <Text
                           style={[styles.infoValueText, field.type === 'note' && styles.noteText]}
                           numberOfLines={field.type === 'note' ? 0 : 1}
                           ellipsizeMode="tail"
@@ -217,8 +224,8 @@ const db = useSQLiteContext()
           <View style={styles.actionsSection}>
             <Text style={styles.sectionTitle}>Acciones</Text>
             <View style={styles.actionButtons}>
-              
-              <TouchableOpacity 
+
+              <TouchableOpacity
                 style={[styles.actionButton, styles.editButton]}
                 onPress={handleEdit}
               >
@@ -226,7 +233,7 @@ const db = useSQLiteContext()
                 <Text style={styles.editButtonText}>Editar</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity 
+              <TouchableOpacity
                 style={[styles.actionButton, styles.deleteButton]}
                 onPress={handleDelete}
               >

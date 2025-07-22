@@ -13,7 +13,6 @@ type CuentaItem = {
   description: string;
   icon: string;
   iconName: React.ComponentProps<typeof Feather>['name'];
-  additionalFields: { type: string; value: string }[];
 };
 
 export default function Home() {
@@ -32,20 +31,10 @@ export default function Home() {
           icon: string;
         }>('SELECT * FROM cuentas');
 
-        const cuentasConCampos: CuentaItem[] = await Promise.all(
-          cuentasData.map(async (cuenta) => {
-            const campos = await db.getAllAsync<{ type: string; value: string }>(
-              'SELECT type, value FROM campos_adicionales WHERE cuenta_id = ?',
-              [cuenta.id]
-            );
-
-            return {
-              ...cuenta,
-              iconName: cuenta.icon as React.ComponentProps<typeof Feather>['name'],
-              additionalFields: campos,
-            };
-          })
-        );
+        const cuentasConCampos: CuentaItem[] = cuentasData.map((cuenta) => ({
+  ...cuenta,
+  iconName: cuenta.icon as React.ComponentProps<typeof Feather>['name'],
+}));
 
         setCuentas(cuentasConCampos);
       } catch (error) {
@@ -56,15 +45,19 @@ export default function Home() {
     fetchCuentas();
   }, []);
 
-  const handleCardPress = (item: CuentaItem) => {
-    router.push({
-      pathname: `/(pocket)/[id]`,
-      params: {
-        ...item,
-        additionalFields: JSON.stringify(item.additionalFields),
-      },
-    });
-  };
+const handleCardPress = (item: CuentaItem) => {
+  router.push({
+    pathname: `/(pocket)/[id]`,
+    params: {
+      id: item.id,
+      title: item.title,
+      username: item.username,
+      description: item.description,
+      iconName: item.iconName,
+    },
+  });
+};
+
   return (
     <Container style={styles.container}>
       <FlatList
