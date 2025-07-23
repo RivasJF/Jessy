@@ -21,6 +21,10 @@ export default function Home() {
   const [cuentas, setCuentas] = useState<CuentaItem[]>([]);
 
   useEffect(() => {
+    if (!db) { // <--- Si 'db' aún no está disponible, sal de aquí
+    console.warn("Base de datos no disponible aún, saltando la carga.");
+    return;
+  }
     const fetchCuentas = async () => {
       try {
         const cuentasData = await db.getAllAsync<{
@@ -43,7 +47,7 @@ export default function Home() {
     };
 
     fetchCuentas();
-  }, []);
+  }, [db]);
 
 const handleCardPress = (item: CuentaItem) => {
   router.push({

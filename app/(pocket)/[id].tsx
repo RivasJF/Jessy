@@ -50,13 +50,15 @@ export default function CardDetail() {
   }
 
   useEffect(() => {
+    if (!id) return;
+    let isActive = true;
     const fetchFields = async () => {
       try {
         const campos = await db.getAllAsync<AdditionalField>(
           'SELECT type, value FROM campos_adicionales WHERE cuenta_id = ?',
           [id]
         );
-        setAdditionalFields(campos);
+        if (isActive) setAdditionalFields(campos);
       } catch (error) {
         console.error('Error al cargar campos adicionales:', error);
       }
@@ -65,7 +67,7 @@ export default function CardDetail() {
     if (id) {
       fetchFields();
     }
-  }, [id]);
+  }, [id, db]);
 
   const handleCopy = (value: string, label: string) => {
     Clipboard.setString(value)

@@ -100,10 +100,9 @@ export default function CreateTab() {
   }
 
   const isEditing = !!params.id;
-const generatedId = isEditing
-  ? Array.isArray(params.id) ? params.id[0] : params.id
-  : Date.now().toString();
-
+  const currentAccountId = isEditing
+    ? (Array.isArray(params.id) ? params.id[0] : params.id) // Usa el ID existente para cuentas
+    : Date.now().toString(); // Genera un nuevo ID para nuevas cuentas
 
   try {
     await db.runAsync('PRAGMA foreign_keys = ON;');
@@ -112,27 +111,39 @@ const generatedId = isEditing
       // 📝 Actualiza cuenta existente
       await db.runAsync(
         `UPDATE cuentas SET title = ?, username = ?, description = ?, icon = ? WHERE id = ?`,
-        [formData.title, formData.username, formData.description, selectedIcon, generatedId]
+        [formData.title, formData.username, formData.description, selectedIcon, currentAccountId]
       );
-
-      // Elimina campos previos y reinserta (simplificación)
-      await db.runAsync(`DELETE FROM campos_adicionales WHERE cuenta_id = ?`, [generatedId]);
     } else {
       // 🆕 Inserta nueva cuenta
       await db.runAsync(
         `INSERT INTO cuentas (id, title, username, description, icon)
          VALUES (?, ?, ?, ?, ?)`,
-        [generatedId, formData.title, formData.username, formData.description, selectedIcon]
+        [currentAccountId, formData.title, formData.username, formData.description, selectedIcon]
       );
     }
 
-    // Inserta campos adicionales
+    // --- CAMBIO CLAVE AQUÍ ---
+    // Paso 1: Obtener los IDs de los campos adicionales que están actualmente en el formulario
+    const currentFieldIds = new Set(additionalFields.map(field => field.id));
+
+    // Paso 2: Eliminar campos adicionales de la base de datos que ya no están en el formulario
+    // Esto es crucial para manejar la eliminación de campos
+    const existingDbFields = await db.getAllAsync<{ id: string }>('SELECT id FROM campos_adicionales WHERE cuenta_id = ?', [currentAccountId]);
+    for (const dbField of existingDbFields) {
+      if (!currentFieldIds.has(dbField.id)) {
+        await db.runAsync('DELETE FROM campos_adicionales WHERE id = ?', [dbField.id]);
+      }
+    }
+
+    // Paso 3: Insertar o actualizar campos adicionales
     const validFields = additionalFields.filter(field => field.value.trim() !== '');
     for (const field of validFields) {
+      // Usar INSERT OR REPLACE INTO para manejar tanto la inserción como la actualización
+      // Si el id ya existe, lo reemplaza (actualiza). Si no existe, lo inserta.
       await db.runAsync(
-        `INSERT INTO campos_adicionales (id, cuenta_id, type, value)
+        `INSERT OR REPLACE INTO campos_adicionales (id, cuenta_id, type, value)
          VALUES (?, ?, ?, ?)`,
-        [field.id, generatedId, field.type, field.value]
+        [field.id, currentAccountId, field.type, field.value]
       );
     }
 
@@ -141,7 +152,7 @@ const generatedId = isEditing
     ]);
   } catch (err) {
     console.error('Error al guardar:', err);
-    Alert.alert('Error', 'No se pudo guardar la cuenta');
+    Alert.alert('Error', 'No se pudo guardar la cuenta. Consulta la consola para más detalles.');
   }
 };
 

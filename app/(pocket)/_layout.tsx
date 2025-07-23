@@ -41,7 +41,6 @@ export default function PocketLayout() {
             FOREIGN KEY (cuenta_id) REFERENCES cuentas(id) ON DELETE CASCADE
           );
         `);
-
         // 3️⃣ Insertar datos de ejemplo (solo si no existen)
         const existe = await db.getFirstAsync<{ count: number }>(
           'SELECT COUNT(*) AS count FROM cuentas WHERE id = ?;',
