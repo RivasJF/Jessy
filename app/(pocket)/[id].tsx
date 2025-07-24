@@ -104,18 +104,15 @@ export default function CardDetail() {
           style: 'destructive',
           onPress: async () => {
             try {
-              const res = await db.getFirstAsync<{ resultado: number }>('SELECT 1 + 1 AS resultado;');
+              // CAMBIO CLAVE AQUÍ: Realiza la operación de eliminación real
+              await db.runAsync('DELETE FROM cuentas WHERE id = ?;', [id]);
 
-              if (res) {
-                Alert.alert('Eliminado', `Cuenta eliminada. Resultado: ${res.resultado}`, [
-                  { text: 'OK', onPress: () => router.back() }
-                ]);
-              } else {
-                Alert.alert('Sin resultado', 'La consulta no devolvió datos.');
-              }
+              Alert.alert('Éxito', 'Cuenta eliminada correctamente.', [
+                { text: 'OK', onPress: () => router.back() } // Regresa a la pantalla anterior (Home)
+              ]);
             } catch (err) {
-              console.error('Error en la consulta:', err);
-              Alert.alert('Error', 'No se pudo ejecutar la operación.');
+              console.error('Error al eliminar la cuenta:', err);
+              Alert.alert('Error', 'No se pudo eliminar la cuenta. Consulta la consola para más detalles.');
             }
           }
         }
