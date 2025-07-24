@@ -1,9 +1,9 @@
 import Container from '@/components/Conteiner'
 import { AdditionalField } from '@/mockData'
 import { Feather } from '@expo/vector-icons'
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useSQLiteContext } from 'expo-sqlite'
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { Alert, Clipboard, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
 // Mapeo para mostrar etiquetas amigables e iconos para cada tipo de campo
@@ -48,26 +48,23 @@ export default function CardDetail() {
       </Container>
     )
   }
-
-  useEffect(() => {
-    if (!id) return;
-    let isActive = true;
-    const fetchFields = async () => {
+  useFocusEffect(
+    useCallback(() => {
+      if (!id) return;
+      const fetchFields = async () => {
       try {
         const campos = await db.getAllAsync<AdditionalField>(
           'SELECT type, value FROM campos_adicionales WHERE cuenta_id = ?',
           [id]
         );
-        if (isActive) setAdditionalFields(campos);
+        setAdditionalFields(campos);
       } catch (error) {
-        console.error('Error al cargar campos adicionales:', error);
+        console.warn('Error al cargar campos adicionales:', error);
       }
     };
-
-    if (id) {
-      fetchFields();
-    }
-  }, [id, db]);
+      fetchFields();  
+      }, [db])
+  );
 
   const handleCopy = (value: string, label: string) => {
     Clipboard.setString(value)
@@ -82,7 +79,7 @@ export default function CardDetail() {
 
   const handleEdit = () => {
     // Navegación a la pantalla de edición (create.tsx) pasando los datos actuales
-    router.push({
+  {/*router.push({
       pathname: '/(pocket)/create', // Asegúrate de que esta ruta sea correcta para tu archivo create.tsx
       params: {
         id, // Pasa el ID para indicar que es una edición
@@ -92,7 +89,8 @@ export default function CardDetail() {
         iconName,
         additionalFields: JSON.stringify(additionalFields), // Pasa como string JSON
       },
-    })
+    })*/}
+    console.warn('Route create')
   }
 
   const handleDelete = async () => {

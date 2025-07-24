@@ -1,17 +1,24 @@
 import Card from '@/components/Card';
 import Container from '@/components/Conteiner';
 import { Feather } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import React, { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { FlatList, StyleSheet } from 'react-native';
+
+type CuentaFromDB = {
+  id: string;
+  title: string;
+  username: string;
+  description: string;
+  iconName: string;
+};
 
 type CuentaItem = {
   id: string;
   title: string;
   username: string;
   description: string;
-  icon: string;
   iconName: React.ComponentProps<typeof Feather>['name'];
 };
 
@@ -20,47 +27,40 @@ export default function Home() {
   const router = useRouter();
   const [cuentas, setCuentas] = useState<CuentaItem[]>([]);
 
-  useEffect(() => {
-    if (!db) { // <--- Si 'db' aún no está disponible, sal de aquí
-    console.warn("Base de datos no disponible aún, saltando la carga.");
-    return;
-  }
-    const fetchCuentas = async () => {
-      try {
-        const cuentasData = await db.getAllAsync<{
-          id: string;
-          title: string;
-          username: string;
-          description: string;
-          icon: string;
-        }>('SELECT * FROM cuentas');
+  useFocusEffect(
+    useCallback(() => {
+      const fetchCuentas = async () => {
+        if (!db) {
+          return;
+        }
+        try {
+          const cuentasData = await db.getAllAsync<CuentaFromDB>('SELECT * FROM cuentas');
+          const typedCuentas: CuentaItem[] = cuentasData.map((cuenta) => ({
+            ...cuenta,
+            iconName: cuenta.iconName as React.ComponentProps<typeof Feather>['name'],
+          }));
+          setCuentas(typedCuentas);
+        } catch (error) {
+          console.info('Error al cargar las cuentas:');
+        }
+      };
 
-        const cuentasConCampos: CuentaItem[] = cuentasData.map((cuenta) => ({
-  ...cuenta,
-  iconName: cuenta.icon as React.ComponentProps<typeof Feather>['name'],
-}));
+      fetchCuentas();
+    }, [db])
+  );
 
-        setCuentas(cuentasConCampos);
-      } catch (error) {
-        console.error('Error al cargar las cuentas:', error);
-      }
-    };
-
-    fetchCuentas();
-  }, [db]);
-
-const handleCardPress = (item: CuentaItem) => {
-  router.push({
-    pathname: `/(pocket)/[id]`,
-    params: {
-      id: item.id,
-      title: item.title,
-      username: item.username,
-      description: item.description,
-      iconName: item.iconName,
-    },
-  });
-};
+  const handleCardPress = (item: CuentaItem) => {
+    router.push({
+      pathname: `/(pocket)/[id]`,
+      params: {
+        id: item.id,
+        title: item.title,
+        username: item.username,
+        description: item.description,
+        iconName: item.iconName,
+      },
+    });
+  };
 
   return (
     <Container style={styles.container}>
@@ -80,7 +80,7 @@ const handleCardPress = (item: CuentaItem) => {
         showsVerticalScrollIndicator={false}
       />
 
-      <View style={styles.fabContainer}>
+      {/* View style={styles.fabContainer}>
         <TouchableOpacity
           style={styles.fab}
           onPress={() => router.push('/(pocket)/create')}
@@ -88,7 +88,7 @@ const handleCardPress = (item: CuentaItem) => {
         >
           <Feather name="plus" size={28} color="#ffffff" />
         </TouchableOpacity>
-      </View>
+      </View>Header con ícono principal */}
     </Container>
   );
 }
