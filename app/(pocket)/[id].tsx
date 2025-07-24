@@ -25,7 +25,7 @@ export default function CardDetail() {
   const [additionalFields, setAdditionalFields] = useState<AdditionalField[]>([]);
 
   // Obtener los parámetros pasados desde la pantalla Home
-  const { id, title, username, description, iconName} = useLocalSearchParams<{
+  const { id, title, username, description, iconName } = useLocalSearchParams<{
     id: string
     title: string
     username: string
@@ -52,18 +52,18 @@ export default function CardDetail() {
     useCallback(() => {
       if (!id) return;
       const fetchFields = async () => {
-      try {
-        const campos = await db.getAllAsync<AdditionalField>(
-          'SELECT type, value FROM campos_adicionales WHERE cuenta_id = ?',
-          [id]
-        );
-        setAdditionalFields(campos);
-      } catch (error) {
-        console.warn('Error al cargar campos adicionales:', error);
-      }
-    };
-      fetchFields();  
-      }, [db])
+        try {
+          const campos = await db.getAllAsync<AdditionalField>(
+            'SELECT type, value FROM campos_adicionales WHERE cuenta_id = ?',
+            [id]
+          );
+          setAdditionalFields(campos);
+        } catch (error) {
+          console.warn('Error al cargar campos adicionales:', error);
+        }
+      };
+      fetchFields();
+    }, [db])
   );
 
   const handleCopy = (value: string, label: string) => {
@@ -79,7 +79,7 @@ export default function CardDetail() {
 
   const handleEdit = () => {
     // Navegación a la pantalla de edición (create.tsx) pasando los datos actuales
-  {/*router.push({
+    router.push({
       pathname: '/(pocket)/create', // Asegúrate de que esta ruta sea correcta para tu archivo create.tsx
       params: {
         id, // Pasa el ID para indicar que es una edición
@@ -89,7 +89,7 @@ export default function CardDetail() {
         iconName,
         additionalFields: JSON.stringify(additionalFields), // Pasa como string JSON
       },
-    })*/}
+    })
     console.warn('Route create')
   }
 

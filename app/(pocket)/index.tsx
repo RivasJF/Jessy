@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useCallback, useState } from 'react';
-import { FlatList, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 type CuentaFromDB = {
   id: string;
@@ -80,7 +80,7 @@ export default function Home() {
         showsVerticalScrollIndicator={false}
       />
 
-      {/* View style={styles.fabContainer}>
+      <View style={styles.fabContainer}>
         <TouchableOpacity
           style={styles.fab}
           onPress={() => router.push('/(pocket)/create')}
@@ -88,7 +88,7 @@ export default function Home() {
         >
           <Feather name="plus" size={28} color="#ffffff" />
         </TouchableOpacity>
-      </View>Header con ícono principal */}
+      </View>
     </Container>
   );
 }
