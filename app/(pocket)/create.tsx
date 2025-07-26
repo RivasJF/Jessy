@@ -1,5 +1,6 @@
 import Card from '@/components/Card'
 import Container from '@/components/Conteiner'
+import { encryptData } from '@/lib/encript'
 import { Feather } from '@expo/vector-icons'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useSQLiteContext } from 'expo-sqlite'
@@ -18,6 +19,7 @@ const availableIcons = [
   'phone', 'message-circle', 'camera', 'music', 'video', 'book'
 ]
 
+const fieldTypesHash = ['pin','password', 'code']
 // Tipos de campos adicionales disponibles
 const fieldTypes = [
   { key: 'pin', label: 'PIN', icon: 'lock' },
@@ -146,6 +148,9 @@ export default function CreateTab() {
     for (const field of validFields) {
       // Usar INSERT OR REPLACE INTO para manejar tanto la inserción como la actualización
       // Si el id ya existe, lo reemplaza (actualiza). Si no existe, lo inserta.
+      if (fieldTypesHash.includes(field.type)) {
+        field.value = await encryptData(field.value)
+      }
       await db.runAsync(
         `INSERT OR REPLACE INTO campos_adicionales (id, cuenta_id, type, value)
          VALUES (?, ?, ?, ?)`,

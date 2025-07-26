@@ -1,4 +1,5 @@
 import Container from '@/components/Conteiner'
+import { decryptData } from '@/lib/encript'
 import { AdditionalField } from '@/mockData'
 import { Feather } from '@expo/vector-icons'
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
@@ -17,6 +18,8 @@ const fieldTypeDetails: { [key: string]: { label: string; icon: React.ComponentP
   code: { label: 'Código', icon: 'hash' },
   custom: { label: 'Personalizado', icon: 'plus' },
 };
+
+const fieldTypesHash = ['pin','password', 'code']
 
 export default function CardDetail() {
   const router = useRouter()
@@ -57,6 +60,11 @@ export default function CardDetail() {
             'SELECT type, value FROM campos_adicionales WHERE cuenta_id = ?',
             [id]
           );
+          for (const campo of campos) {
+            if (fieldTypesHash.includes(campo.type)) {
+              campo.value = await decryptData(campo.value);
+            }
+          }
           setAdditionalFields(campos);
         } catch (error) {
           console.warn('Error al cargar campos adicionales:', error);
