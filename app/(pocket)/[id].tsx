@@ -1,11 +1,11 @@
 import Container from '@/components/Conteiner'
 import { decryptData } from '@/lib/encript'
-import { AdditionalField } from '@/mockData'
 import { Feather } from '@expo/vector-icons'
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useSQLiteContext } from 'expo-sqlite'
 import React, { useCallback, useState } from 'react'
 import { Alert, Clipboard, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { AdditionalField } from '../../types/mockData'
 
 // Mapeo para mostrar etiquetas amigables e iconos para cada tipo de campo
 const fieldTypeDetails: { [key: string]: { label: string; icon: React.ComponentProps<typeof Feather>['name'] } } = {
@@ -189,7 +189,7 @@ export default function CardDetail() {
               <View style={styles.infoCard}>
                 {additionalFields.map((field, index) => {
                   const details = fieldTypeDetails[field.type] || { label: field.type, icon: 'help-circle' }
-                  const isSecure = field.type === 'password' || field.type === 'pin'
+                  const isSecure = field.type === 'password' || field.type === 'pin' || field.type === 'code'
                   const isVisible = visibleFields[index]
                   const displayValue = isSecure && !isVisible ? '••••••••' : field.value
 

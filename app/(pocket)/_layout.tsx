@@ -3,7 +3,7 @@ import { useAuth } from '@/context/AuthContext'
 import { Stack, useRouter } from 'expo-router'
 import { SQLiteDatabase, SQLiteProvider } from 'expo-sqlite'
 import React from 'react'
-import 'react-native-get-random-values'; // Importa esto al principio de tu archivo si necesitas UUIDs
+import 'react-native-get-random-values'
 
 
 export default function PocketLayout() {
@@ -85,14 +85,14 @@ export default function PocketLayout() {
             presentation: 'modal',
             headerRight: () => null // Oculta el botón Exit en la página create
           }} />
-          {/*<Stack.Screen 
+          <Stack.Screen 
         name="create" 
         options={{ 
           title: 'Create', 
           presentation: 'modal',
           headerRight: () => null // Oculta el botón Exit en la página create
         }} 
-      />*/}
+      />
         </Stack>
       </SQLiteProvider>
     </>
