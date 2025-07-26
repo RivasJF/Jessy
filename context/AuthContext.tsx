@@ -1,36 +1,57 @@
+// context/AuthContext.tsx
+import * as Crypto from 'expo-crypto';
+import * as SecureStore from 'expo-secure-store';
 import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
 type AuthContextType = {
   isAuthenticated: boolean;
-  login: () => void;
+  login: (password: string) => Promise<boolean>; // ahora espera una contraseña
   logout: () => void;
+  isLoading: boolean;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+const PASSWORD_KEY = 'app_password';
 
-  const login = () => setIsAuthenticated(true);
-  const logout = () => setIsAuthenticated(false);
+const hashPassword = async (password: string): Promise<string> => {
+  return await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, password);
+};
+
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-  // Simula carga inicial, luego cambia a false (o usa AsyncStorage)
-  const load = async () => {
-    // aquí podrías leer desde AsyncStorage
-    setIsAuthenticated(false);
-    setIsLoading(false);
+    const checkAuth = async () => {
+      const storedPassword = await SecureStore.getItemAsync(PASSWORD_KEY);
+      setIsAuthenticated(false); // no logueado por defecto
+      setIsLoading(false);
+    };
+
+    checkAuth();
+  }, []);
+
+  const login = async (password: string): Promise<boolean> => {
+    const hashedInput = await hashPassword(password);
+    const storedHashed = await SecureStore.getItemAsync(PASSWORD_KEY);
+
+    if (storedHashed && storedHashed === hashedInput) {
+      setIsAuthenticated(true);
+      return true;
+    }
+
+    return false;
   };
 
-  load();
-}, []);
+  const logout = () => {
+    setIsAuthenticated(false);
+  };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, login, logout }}>
-  {!isLoading && children}
-</AuthContext.Provider>
-
+    <AuthContext.Provider value={{ isAuthenticated, login, logout, isLoading }}>
+      {!isLoading && children}
+    </AuthContext.Provider>
   );
 };
 

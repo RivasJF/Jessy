@@ -1,20 +1,31 @@
-import { Stack, useRouter } from 'expo-router';
-import { useEffect } from 'react';
-import { useAuth } from '../../context/AuthContext';
+// app/_layout.tsx o app/index.tsx si no usas layout
+import { Slot, useRouter } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
+import React, { useEffect, useState } from 'react';
 
-export default function AppLayout() {
-  const { isAuthenticated } = useAuth();
+const PASSWORD_KEY = 'app_password';
+
+export default function RootLayout() {
+  const [checking, setChecking] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.replace('/(auth)/login');
-    }
-  }, [isAuthenticated]);
+    const checkPassword = async () => {
+      const stored = await SecureStore.getItemAsync(PASSWORD_KEY);
 
-  return (
-    <Stack>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-    </Stack>
-  );
+      if (stored) {
+        router.replace('/(auth)/login'); // redirige a Login
+      } else {
+        router.replace('/(auth)/register'); // redirige a Register
+      }
+
+      setChecking(false);
+    };
+
+    checkPassword();
+  }, []);
+
+  if (checking) return null; // Puedes mostrar un loading spinner si prefieres
+
+  return <Slot />;
 }
