@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useSQLiteContext } from 'expo-sqlite'
 import React, { useEffect, useRef, useState } from 'react'; // Import useRef
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 
 // Importaciones para UUID
 import 'react-native-get-random-values'; // Importa esto al principio de tu archivo si necesitas UUIDs
@@ -204,194 +204,207 @@ export default function CreateTab() {
   }
 
   return (
-    <Container style={styles.container}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+    <KeyboardAvoidingView 
+      style={styles.keyboardView}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+    >
+      <Container style={styles.container}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
 
-        {/* Preview de la tarjeta */}
-        <View style={styles.previewSection}>
-          <Text style={styles.sectionTitle}>Vista Previa</Text>
-          <Card
-            title={formData.title || 'Título'}
-            username={formData.username || 'username'}
-            description={formData.description || 'Descripción'}
-            iconName={selectedIcon as any}
-          />
-        </View>
-
-        {/* Selector de ícono */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Seleccionar Ícono</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.iconScrollContainer}
-          >
-            {availableIcons.map((iconName) => (
-              <TouchableOpacity
-                key={iconName}
-                style={[
-                  styles.iconOption,
-                  selectedIcon === iconName && styles.iconOptionSelected
-                ]}
-                onPress={() => setSelectedIcon(iconName)}
-              >
-                <Feather name={iconName as any} size={24} color={selectedIcon === iconName ? '#4f7cff' : '#666'} />
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
-
-        {/* Formulario */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Información Básica</Text>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Título *</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.title}
-              onChangeText={(text) => setFormData({...formData, title: text})}
-              placeholder="Ej: Gmail, Facebook, GitHub..."
-              placeholderTextColor="#666"
+          {/* Preview de la tarjeta */}
+          <View style={styles.previewSection}>
+            <Text style={styles.sectionTitle}>Vista Previa</Text>
+            <Card
+              title={formData.title || 'Título'}
+              username={formData.username || 'username'}
+              description={formData.description || 'Descripción'}
+              iconName={selectedIcon as any}
             />
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Username *</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.username}
-              onChangeText={(text) => setFormData({...formData, username: text})}
-              placeholder="Ej: john.doe@gmail.com"
-              placeholderTextColor="#666"
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Descripción</Text>
-            <TextInput
-              style={[styles.input, styles.textArea]}
-              value={formData.description}
-              onChangeText={(text) => setFormData({...formData, description: text})}
-              placeholder="Ej: Cuenta de correo personal"
-              placeholderTextColor="#666"
-              multiline
-              numberOfLines={3}
-            />
-          </View>
-        </View>
-
-        {/* Campos Adicionales */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Campos Adicionales</Text>
-            <TouchableOpacity
-              style={styles.addFieldButton}
-              onPress={() => setShowFieldTypeSelector(true)}
+          {/* Selector de ícono */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Seleccionar Ícono</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.iconScrollContainer}
             >
-              <Feather name="plus" size={20} color="#10b981" />
-              <Text style={styles.addFieldText}>Agregar Campo</Text>
+              {availableIcons.map((iconName) => (
+                <TouchableOpacity
+                  key={iconName}
+                  style={[
+                    styles.iconOption,
+                    selectedIcon === iconName && styles.iconOptionSelected
+                  ]}
+                  onPress={() => setSelectedIcon(iconName)}
+                >
+                  <Feather name={iconName as any} size={24} color={selectedIcon === iconName ? '#4f7cff' : '#666'} />
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+
+          {/* Formulario */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Información Básica</Text>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Título *</Text>
+              <TextInput
+                style={styles.input}
+                value={formData.title}
+                onChangeText={(text) => setFormData({...formData, title: text})}
+                placeholder="Ej: Gmail, Facebook, GitHub..."
+                placeholderTextColor="#666"
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Username *</Text>
+              <TextInput
+                style={styles.input}
+                value={formData.username}
+                onChangeText={(text) => setFormData({...formData, username: text})}
+                placeholder="Ej: john.doe@gmail.com"
+                placeholderTextColor="#666"
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Descripción</Text>
+              <TextInput
+                style={[styles.input, styles.textArea]}
+                value={formData.description}
+                onChangeText={(text) => setFormData({...formData, description: text})}
+                placeholder="Ej: Cuenta de correo personal"
+                placeholderTextColor="#666"
+                multiline
+                numberOfLines={3}
+              />
+            </View>
+          </View>
+
+          {/* Campos Adicionales */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Campos Adicionales</Text>
+              <TouchableOpacity
+                style={styles.addFieldButton}
+                onPress={() => setShowFieldTypeSelector(true)}
+              >
+                <Feather name="plus" size={20} color="#10b981" />
+                <Text style={styles.addFieldText}>Agregar Campo</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Selector de tipo de campo */}
+            {showFieldTypeSelector && (
+              <View style={styles.fieldTypeSelector}>
+                <Text style={styles.fieldTypeSelectorTitle}>Selecciona el tipo de campo:</Text>
+                {fieldTypes.map((fieldType) => (
+                  <TouchableOpacity
+                    key={fieldType.key}
+                    style={styles.fieldTypeOption}
+                    onPress={() => addAdditionalField(fieldType)}
+                  >
+                    <Feather name={fieldType.icon as any} size={18} color="#4f7cff" />
+                    <Text style={styles.fieldTypeOptionText}>{fieldType.label}</Text>
+                  </TouchableOpacity>
+                ))}
+                <TouchableOpacity
+                  style={styles.cancelFieldTypeButton}
+                  onPress={() => setShowFieldTypeSelector(false)}
+                >
+                  <Text style={styles.cancelFieldTypeText}>Cancelar</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {/* Campos adicionales creados */}
+            {additionalFields.map((field) => {
+              const fieldTypeInfo = fieldTypes.find(ft => ft.key === field.type)
+              const isSecure = ['pin', 'password'].includes(field.type)
+              const isNote = field.type === 'note'
+              const isVisible = visibleFields[field.id]
+
+              return (
+                <View key={field.id} style={styles.additionalFieldContainer}>
+                  <View style={styles.additionalFieldHeader}>
+                    <Text style={styles.inputLabel}>{fieldTypeInfo?.label || field.type}</Text>
+                    <TouchableOpacity
+                      style={styles.removeFieldButton}
+                      onPress={() => removeAdditionalField(field.id)}
+                    >
+                      <Feather name="x" size={18} color="#ef4444" />
+                    </TouchableOpacity>
+                  </View>
+
+                  <View style={styles.inputContainer}>
+                    <TextInput
+                      style={[styles.input, isSecure && styles.secureInput]}
+                      value={field.value}
+                      onChangeText={(text) => updateAdditionalField(field.id, text)}
+                      placeholder={`Ingresa ${fieldTypeInfo?.label.toLowerCase() || field.type}`}
+                      placeholderTextColor="#666"
+                      secureTextEntry={isSecure && !isVisible}
+                      multiline={isNote}
+                      numberOfLines={isNote ? 2 : 1}
+                    />
+                    {isSecure && (
+                      <TouchableOpacity
+                        style={styles.visibilityButton}
+                        onPress={() => toggleFieldVisibility(field.id)}
+                      >
+                        <Feather
+                          name={isVisible ? "eye-off" : "eye"}
+                          size={18}
+                          color="#666"
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                </View>
+              )
+            })}
+          </View>
+
+          {/* Botones */}
+          <View style={styles.buttonContainer}>
+            <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={() => router.back()}>
+              <Text style={styles.cancelButtonText}>Cancelar</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={[styles.button, styles.saveButton]} onPress={handleSave}>
+              <Text style={styles.saveButtonText}>Guardar</Text>
             </TouchableOpacity>
           </View>
 
-          {/* Selector de tipo de campo */}
-          {showFieldTypeSelector && (
-            <View style={styles.fieldTypeSelector}>
-              <Text style={styles.fieldTypeSelectorTitle}>Selecciona el tipo de campo:</Text>
-              {fieldTypes.map((fieldType) => (
-                <TouchableOpacity
-                  key={fieldType.key}
-                  style={styles.fieldTypeOption}
-                  onPress={() => addAdditionalField(fieldType)}
-                >
-                  <Feather name={fieldType.icon as any} size={18} color="#4f7cff" />
-                  <Text style={styles.fieldTypeOptionText}>{fieldType.label}</Text>
-                </TouchableOpacity>
-              ))}
-              <TouchableOpacity
-                style={styles.cancelFieldTypeButton}
-                onPress={() => setShowFieldTypeSelector(false)}
-              >
-                <Text style={styles.cancelFieldTypeText}>Cancelar</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {/* Campos adicionales creados */}
-          {additionalFields.map((field) => {
-            const fieldTypeInfo = fieldTypes.find(ft => ft.key === field.type)
-            const isSecure = ['pin', 'password'].includes(field.type)
-            const isNote = field.type === 'note'
-            const isVisible = visibleFields[field.id]
-
-            return (
-              <View key={field.id} style={styles.additionalFieldContainer}>
-                <View style={styles.additionalFieldHeader}>
-                  <Text style={styles.inputLabel}>{fieldTypeInfo?.label || field.type}</Text>
-                  <TouchableOpacity
-                    style={styles.removeFieldButton}
-                    onPress={() => removeAdditionalField(field.id)}
-                  >
-                    <Feather name="x" size={18} color="#ef4444" />
-                  </TouchableOpacity>
-                </View>
-
-                <View style={styles.inputContainer}>
-                  <TextInput
-                    style={[styles.input, isSecure && styles.secureInput]}
-                    value={field.value}
-                    onChangeText={(text) => updateAdditionalField(field.id, text)}
-                    placeholder={`Ingresa ${fieldTypeInfo?.label.toLowerCase() || field.type}`}
-                    placeholderTextColor="#666"
-                    secureTextEntry={isSecure && !isVisible}
-                    multiline={isNote}
-                    numberOfLines={isNote ? 2 : 1}
-                  />
-                  {isSecure && (
-                    <TouchableOpacity
-                      style={styles.visibilityButton}
-                      onPress={() => toggleFieldVisibility(field.id)}
-                    >
-                      <Feather
-                        name={isVisible ? "eye-off" : "eye"}
-                        size={18}
-                        color="#666"
-                      />
-                    </TouchableOpacity>
-                  )}
-                </View>
-              </View>
-            )
-          })}
-        </View>
-
-        {/* Botones */}
-        <View style={styles.buttonContainer}>
-          <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={() => router.back()}>
-            <Text style={styles.cancelButtonText}>Cancelar</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={[styles.button, styles.saveButton]} onPress={handleSave}>
-            <Text style={styles.saveButtonText}>Guardar</Text>
-          </TouchableOpacity>
-        </View>
-
-      </ScrollView>
-    </Container>
+        </ScrollView>
+      </Container>
+    </KeyboardAvoidingView>
   )
 }
 
 const styles = StyleSheet.create({
-  container: {
+  keyboardView: {
+    flex: 1,
     backgroundColor: '#181818',
-    justifyContent: 'flex-start',
+  },
+  container: {
+    flex: 1,
+    justifyContent: 'flex-start', // Sobrescribe el 'center' del Container
+    alignItems: 'stretch', // Sobrescribe el 'center' del Container
   },
   scrollContent: {
     padding: 20,
     paddingBottom: 40,
+    flexGrow: 1,
   },
   section: {
     marginBottom: 32,
