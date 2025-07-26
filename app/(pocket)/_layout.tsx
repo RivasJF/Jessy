@@ -4,7 +4,6 @@ import { Stack, useRouter } from 'expo-router'
 import { SQLiteDatabase, SQLiteProvider } from 'expo-sqlite'
 import React from 'react'
 import 'react-native-get-random-values'; // Importa esto al principio de tu archivo si necesitas UUIDs
-import { v4 as uuidv4 } from 'uuid'; // Para generar IDs únicos
 
 
 export default function PocketLayout() {
@@ -36,61 +35,6 @@ export default function PocketLayout() {
         );
       `);
       console.log("Database tables created or already exist.");
-
-      // --- INSERCIÓN RÁPIDA DE DATOS DE EJEMPLO ---
-      // Verifica si la tabla 'cuentas' está vacía
-      // const { row: countRow } = await db.getFirstAsync<{ count: number }>('SELECT COUNT(*) as count FROM cuentas;'); // Línea anterior
-      const countResult = await db.getFirstAsync<{ count: number }>('SELECT COUNT(*) as count FROM cuentas;');
-      const count = countResult?.count || 0; // Accede directamente a 'count' y maneja el caso null
-      if (count === 0) {
-        console.log("Inserting sample data...");
-
-        const cuenta1Id = uuidv4(); // Genera un ID único para la primera cuenta
-        await db.runAsync(
-          'INSERT INTO cuentas (id, title, username, description, iconName) VALUES (?, ?, ?, ?, ?);',
-          [cuenta1Id, 'Netflix', 'miemail@ejemplo.com', 'Cuenta de streaming personal', 'monitor']
-        );
-
-        // Añadir campos adicionales para Netflix
-        await db.runAsync(
-          'INSERT INTO campos_adicionales (id, cuenta_id, type, value) VALUES (?, ?, ?, ?);',
-          [uuidv4(), cuenta1Id, 'password', 'MiContraseñaSegura123!']
-        );
-        await db.runAsync(
-          'INSERT INTO campos_adicionales (id, cuenta_id, type, value) VALUES (?, ?, ?, ?);',
-          [uuidv4(), cuenta1Id, 'url', 'https://www.netflix.com']
-        );
-        await db.runAsync(
-          'INSERT INTO campos_adicionales (id, cuenta_id, type, value) VALUES (?, ?, ?, ?);',
-          [uuidv4(), cuenta1Id, 'note', 'Recordar actualizar la suscripción en diciembre.']
-        );
-
-        const cuenta2Id = uuidv4(); // Genera un ID único para la segunda cuenta
-        await db.runAsync(
-          'INSERT INTO cuentas (id, title, username, description, iconName) VALUES (?, ?, ?, ?, ?);',
-          [cuenta2Id, 'Banco Principal', 'usuario.banco', 'Acceso a la banca en línea', 'dollar-sign']
-        );
-
-        // Añadir campos adicionales para Banco Principal
-        await db.runAsync(
-          'INSERT INTO campos_adicionales (id, cuenta_id, type, value) VALUES (?, ?, ?, ?);',
-          [uuidv4(), cuenta2Id, 'pin', '1234']
-        );
-        await db.runAsync(
-          'INSERT INTO campos_adicionales (id, cuenta_id, type, value) VALUES (?, ?, ?, ?);',
-          [uuidv4(), cuenta2Id, 'password', 'ClaveBancariaSuperSecreta456#']
-        );
-        await db.runAsync(
-          'INSERT INTO campos_adicionales (id, cuenta_id, type, value) VALUES (?, ?, ?, ?);',
-          [uuidv4(), cuenta2Id, 'phone', '5512345678']
-        );
-
-        console.log("Sample data inserted successfully.");
-      } else {
-        console.log("Database already contains data, skipping sample data insertion.");
-      }
-      // --- FIN DE LA INSERCIÓN RÁPIDA ---
-
     } catch (error) {
       console.error("Error creating database or inserting data:", error);
     }
