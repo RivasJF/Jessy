@@ -76,7 +76,6 @@ export default function CardDetail() {
 
   const handleCopy = (value: string, label: string) => {
     Clipboard.setString(value)
-    Alert.alert('Copiado', `${label} copiado al portapapeles`)
   }
 
   const toggleFieldVisibility = (index: number) => {
