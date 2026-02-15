@@ -1,14 +1,21 @@
-import { Ionicons } from '@expo/vector-icons';
-import * as LocalAuthentication from 'expo-local-authentication';
-import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { useAuth } from '../../context/AuthContext';
+import { Ionicons } from "@expo/vector-icons";
+import * as LocalAuthentication from "expo-local-authentication";
+import { useRouter } from "expo-router";
+import React, { useEffect, useState } from "react";
+import {
+  Alert,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { useAuth } from "../../../context/AuthContext";
 
-export default function Login() {
+export function Login() {
   const { login, loginBiometric } = useAuth();
   const router = useRouter();
-  const [password, setPassword] = useState<string>('');
+  const [password, setPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [biometricAvailable, setBiometricAvailable] = useState<boolean>(false);
   const [biometricType, setBiometricType] = useState<string | null>(null);
@@ -17,16 +24,25 @@ export default function Login() {
     const checkBiometrics = async () => {
       const hasHardware = await LocalAuthentication.hasHardwareAsync();
       const isEnrolled = await LocalAuthentication.isEnrolledAsync();
-      const supportedTypes = await LocalAuthentication.supportedAuthenticationTypesAsync();
+      const supportedTypes =
+        await LocalAuthentication.supportedAuthenticationTypesAsync();
 
       if (hasHardware && isEnrolled) {
         setBiometricAvailable(true);
-        if (supportedTypes.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) {
-          setBiometricType('Face ID');
-        } else if (supportedTypes.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) {
-          setBiometricType('Huella Digital');
+        if (
+          supportedTypes.includes(
+            LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION,
+          )
+        ) {
+          setBiometricType("Face ID");
+        } else if (
+          supportedTypes.includes(
+            LocalAuthentication.AuthenticationType.FINGERPRINT,
+          )
+        ) {
+          setBiometricType("Huella Digital");
         } else {
-          setBiometricType('Biometría');
+          setBiometricType("Biometría");
         }
       }
     };
@@ -36,20 +52,23 @@ export default function Login() {
   const handleLogin = async () => {
     const success = await login(password);
     if (success) {
-      router.replace('/(pocket)');
+      router.replace("/(pocket)");
     } else {
-      Alert.alert('Error de Contraseña', 'La contraseña ingresada es incorrecta.');
+      Alert.alert(
+        "Error de Contraseña",
+        "La contraseña ingresada es incorrecta.",
+      );
     }
   };
 
   const handleBiometricLogin = async () => {
     const success = await loginBiometric();
     if (success) {
-      router.replace('/(pocket)');
+      router.replace("/(pocket)");
     } else {
       Alert.alert(
-        'Autenticación Biométrica Fallida',
-        'No pudimos verificar tu identidad con los datos biométricos. Intenta nuevamente o usa tu contraseña.'
+        "Autenticación Biométrica Fallida",
+        "No pudimos verificar tu identidad con los datos biométricos. Intenta nuevamente o usa tu contraseña.",
       );
     }
   };
@@ -59,13 +78,13 @@ export default function Login() {
     if (biometricAvailable) {
       const biometricSuccess = await loginBiometric();
       if (biometricSuccess) {
-        router.push('/(auth)/register'); // Redirige a la página de registro/cambio de contraseña
+        router.push("/(auth)/register"); // Redirige a la página de registro/cambio de contraseña
         return; // Sal de la función después de la redirección
       } else {
         // Si la biometría falla, informa al usuario y permite que use la contraseña
         Alert.alert(
-          'Autenticación Biométrica Fallida',
-          'No pudimos verificar tu identidad con biometría. Por favor, ingresa tu contraseña.'
+          "Autenticación Biométrica Fallida",
+          "No pudimos verificar tu identidad con biometría. Por favor, ingresa tu contraseña.",
         );
         // Opcional: podrías enfocar el campo de contraseña aquí
         return; // Permite que el usuario intente con la contraseña si la biometría falla
@@ -74,19 +93,19 @@ export default function Login() {
 
     // Si la biometría no está disponible o falló, procede con la autenticación por contraseña
     if (!password) {
-      Alert.alert('Atención', 'Ingresa tu contraseña actual para continuar.');
+      Alert.alert("Atención", "Ingresa tu contraseña actual para continuar.");
       return;
     }
 
     const success = await login(password);
     if (success) {
       Alert.alert(
-        'Autenticación Exitosa',
-        'Contraseña verificada. Ahora puedes cambiar tu contraseña.'
+        "Autenticación Exitosa",
+        "Contraseña verificada. Ahora puedes cambiar tu contraseña.",
       );
-      router.push('/(auth)/register'); // Redirige a la página de registro/cambio de contraseña
+      router.push("/(auth)/register"); // Redirige a la página de registro/cambio de contraseña
     } else {
-      Alert.alert('Error de Contraseña', 'Contraseña actual incorrecta.');
+      Alert.alert("Error de Contraseña", "Contraseña actual incorrecta.");
     }
   };
 
@@ -99,13 +118,20 @@ export default function Login() {
       <View style={styles.content}>
         <View style={styles.titleContainer}>
           <Text style={styles.title}>Bienvenido</Text>
-          <Text style={styles.subtitle}>Ingresa tu contraseña o usa biometría para continuar</Text>
+          <Text style={styles.subtitle}>
+            Ingresa tu contraseña o usa biometría para continuar
+          </Text>
         </View>
 
         <View style={styles.form}>
           <View style={styles.inputContainer}>
             <View style={styles.inputWrapper}>
-              <Ionicons name="lock-closed-outline" size={20} color="#666" style={styles.inputIcon} />
+              <Ionicons
+                name="lock-closed-outline"
+                size={20}
+                color="#666"
+                style={styles.inputIcon}
+              />
               <TextInput
                 style={styles.input}
                 placeholder="Contraseña"
@@ -134,21 +160,33 @@ export default function Login() {
           </TouchableOpacity>
 
           {biometricAvailable && (
-            <TouchableOpacity style={styles.biometricButton} onPress={handleBiometricLogin}>
+            <TouchableOpacity
+              style={styles.biometricButton}
+              onPress={handleBiometricLogin}
+            >
               <Ionicons
-                name={biometricType === 'Face ID' ? 'finger-print-outline' : 'finger-print-outline'}
+                name={
+                  biometricType === "Face ID"
+                    ? "finger-print-outline"
+                    : "finger-print-outline"
+                }
                 size={24}
                 color="#FFFFFF"
                 style={styles.biometricIcon}
               />
               <Text style={styles.biometricButtonText}>
-                {biometricType ? `Iniciar con ${biometricType}` : 'Iniciar con Biometría'}
+                {biometricType
+                  ? `Iniciar con ${biometricType}`
+                  : "Iniciar con Biometría"}
               </Text>
             </TouchableOpacity>
           )}
 
           {/* Botón para cambiar contraseña */}
-          <TouchableOpacity style={styles.changePasswordButton} onPress={handleChangePassword}>
+          <TouchableOpacity
+            style={styles.changePasswordButton}
+            onPress={handleChangePassword}
+          >
             <Text style={styles.changePasswordText}>Cambiar Contraseña</Text>
           </TouchableOpacity>
         </View>
@@ -160,18 +198,18 @@ export default function Login() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1A1A1A',
+    backgroundColor: "#1A1A1A",
   },
   header: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingTop: 50,
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '600',
-    color: '#FFFFFF',
+    fontWeight: "600",
+    color: "#FFFFFF",
   },
   content: {
     flex: 1,
@@ -183,13 +221,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 32,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
+    fontWeight: "bold",
+    color: "#FFFFFF",
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: '#888',
+    color: "#888",
     lineHeight: 22,
   },
   form: {
@@ -199,14 +237,14 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#2A2A2A',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#2A2A2A",
     borderRadius: 12,
     paddingHorizontal: 15,
     paddingVertical: 5,
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: "#333",
   },
   inputIcon: {
     marginRight: 12,
@@ -214,19 +252,19 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     paddingVertical: 15,
   },
   eyeIcon: {
     padding: 5,
   },
   loginButton: {
-    backgroundColor: '#4ECDC4',
+    backgroundColor: "#4ECDC4",
     paddingVertical: 16,
     borderRadius: 12,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 10,
-    shadowColor: '#4ECDC4',
+    shadowColor: "#4ECDC4",
     shadowOffset: {
       width: 0,
       height: 4,
@@ -236,42 +274,42 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   loginButtonText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   biometricButton: {
-    backgroundColor: '#3A3A3A',
+    backgroundColor: "#3A3A3A",
     paddingVertical: 16,
     borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
     marginTop: 15,
     borderWidth: 1,
-    borderColor: '#555',
+    borderColor: "#555",
   },
   biometricButtonText: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
     marginLeft: 10,
   },
   biometricIcon: {
     // Puedes ajustar el tamaño o el margen del icono si es necesario
   },
   changePasswordButton: {
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
     paddingVertical: 16,
     borderRadius: 12,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 15,
     borderWidth: 1,
-    borderColor: '#4ECDC4',
+    borderColor: "#4ECDC4",
   },
   changePasswordText: {
-    color: '#4ECDC4',
+    color: "#4ECDC4",
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 });
