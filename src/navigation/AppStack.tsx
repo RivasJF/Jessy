@@ -1,45 +1,60 @@
+import { useAuth } from "@/src/context/AuthContext";
+import Button from "@/src/shared/components/Button";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { SQLiteDatabase, SQLiteProvider } from "expo-sqlite";
-import React from "react";
+import { SQLiteProvider } from "expo-sqlite";
+import React, { useCallback, useMemo } from "react";
 import Home from "../feature/home/screens";
+import { createDbIfNeeded } from "../shared/util/scriptDB";
 
 const Stack = createNativeStackNavigator();
 
-const createDbIfNeeded = async (db: SQLiteDatabase) => {
-  console.log("Creating database");
-  try {
-    await db.runAsync("PRAGMA foreign_keys = ON;");
-
-    await db.runAsync(`
-      CREATE TABLE IF NOT EXISTS cuentas (
-        id TEXT PRIMARY KEY,
-        title TEXT NOT NULL,
-        username TEXT NOT NULL,
-        description TEXT,
-        iconName TEXT
-      );
-    `);
-
-    await db.runAsync(`
-      CREATE TABLE IF NOT EXISTS campos_adicionales (
-        id TEXT PRIMARY KEY,
-        cuenta_id TEXT NOT NULL,
-        type TEXT NOT NULL,
-        value TEXT,
-        FOREIGN KEY (cuenta_id) REFERENCES cuentas(id) ON DELETE CASCADE
-      );
-    `);
-    console.log("Database tables created or already exist.");
-  } catch (error) {
-    console.error("Error creating database or inserting data:", error);
-  }
-};
-
 export const AppStack = () => {
+  const { logout } = useAuth();
+
+  const handleLogout = useCallback(() => {
+    logout();
+  }, [logout]);
+
+  const screenOptions = useMemo(
+    () => ({
+      headerStyle: {
+        backgroundColor: "#1a1a1a",
+      },
+      headerTintColor: "#ffffff",
+      headerTitleStyle: {
+        fontWeight: "600" as const,
+        fontSize: 20,
+      },
+      headerRight: () => (
+        <Button
+          title="Exit"
+          onPress={handleLogout}
+          style={{
+            backgroundColor: "#10b981",
+            paddingHorizontal: 16,
+            paddingVertical: 8,
+            borderRadius: 8,
+            minWidth: 80,
+            shadowColor: "#10b981",
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.3,
+            shadowRadius: 4,
+            elevation: 3,
+          }}
+        />
+      ),
+    }),
+    [handleLogout],
+  );
+
   return (
     <SQLiteProvider databaseName="cuentas.db" onInit={createDbIfNeeded}>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Home" component={Home} />
+      <Stack.Navigator screenOptions={screenOptions}>
+        <Stack.Screen
+          name="Home"
+          component={Home}
+          options={{ title: "Home" }}
+        />
       </Stack.Navigator>
     </SQLiteProvider>
   );

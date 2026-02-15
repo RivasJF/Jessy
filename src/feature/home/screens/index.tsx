@@ -1,85 +1,45 @@
 import { Feather } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
-import { useSQLiteContext } from "expo-sqlite";
-import React, { useCallback, useState } from "react";
+import React from "react";
 import {
+  ActivityIndicator,
   Alert,
   FlatList,
   StyleSheet,
+  Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import Card from "../components/Card";
 import Container from "../components/Conteiner";
-import { CuentaFromDB, CuentaItem } from "../types/typesDb";
+import { useCuentas } from "../hooks/useCuentas";
+import { CuentaItem } from "../types/CuentaItem";
 
 export default function Home() {
-  const db = useSQLiteContext();
-  const [cuentas, setCuentas] = useState<CuentaItem[]>([]);
+  const { cuentas, loading, error } = useCuentas();
 
-  // useEffect(() => {
-  //   const fetchCuentas = async () => {
-  //     if (!db) {
-  //       return;
-  //     }
-  //     try {
-  //       const cuentasData = await db.getAllAsync<CuentaFromDB>(
-  //         "SELECT * FROM cuentas",
-  //       );
-  //       const typedCuentas: CuentaItem[] = cuentasData.map((cuenta) => ({
-  //         ...cuenta,
-  //         iconName: cuenta.iconName as React.ComponentProps<
-  //           typeof Feather
-  //         >["name"],
-  //       }));
+  if (loading) {
+    return (
+      <Container style={styles.container}>
+        <View style={styles.centerContent}>
+          <ActivityIndicator size="large" color="#10b981" />
+        </View>
+      </Container>
+    );
+  }
 
-  //       setCuentas(typedCuentas);
-  //     } catch (error) {
-  //       console.info("Error al cargar las cuentas:");
-  //     }
-  //   };
-
-  //   fetchCuentas();
-  // }, [db]);
-
-  useFocusEffect(
-    useCallback(() => {
-      const fetchCuentas = async () => {
-        if (!db) {
-          return;
-        }
-        try {
-          const cuentasData = await db.getAllAsync<CuentaFromDB>(
-            "SELECT * FROM cuentas",
-          );
-          const typedCuentas: CuentaItem[] = cuentasData.map((cuenta) => ({
-            ...cuenta,
-            iconName: cuenta.iconName as React.ComponentProps<
-              typeof Feather
-            >["name"],
-          }));
-          setCuentas(typedCuentas);
-        } catch (error) {
-          console.info("Error al cargar las cuentas:");
-        }
-      };
-
-      fetchCuentas();
-    }, [db]),
-  );
+  if (error) {
+    return (
+      <Container style={styles.container}>
+        <View style={styles.centerContent}>
+          <Text>Error al cargar las cuentas</Text>
+          <Text>{error}</Text>
+        </View>
+      </Container>
+    );
+  }
 
   const handleCardPress = (item: CuentaItem) => {
-    // router.push({
-    //   pathname: `/(pocket)/[id]`,
-    //   params: {
-    //     id: item.id,
-    //     title: item.title,
-    //     username: item.username,
-    //     description: item.description,
-    //     iconName: item.iconName,
-    //   },
-    // });
-    Alert.alert("Hello");
+    Alert.alert("Cuenta", `${item.title}`);
   };
 
   return (
@@ -103,7 +63,7 @@ export default function Home() {
       <View style={styles.fabContainer}>
         <TouchableOpacity
           style={styles.fab}
-          onPress={() => Alert.alert("cambiar a create")}
+          onPress={() => Alert.alert("Crear nueva cuenta")}
           activeOpacity={0.8}
         >
           <Feather name="plus" size={28} color="#ffffff" />
@@ -118,6 +78,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#181818",
     justifyContent: "flex-start",
     alignItems: "stretch",
+  },
+  centerContent: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
   listContent: {
     padding: 20,

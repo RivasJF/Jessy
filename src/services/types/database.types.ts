@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 
-type CuentaFromDB = {
+export type CuentaFromDB = {
   id: string;
   title: string;
   username: string;
@@ -8,7 +8,7 @@ type CuentaFromDB = {
   iconName: string;
 };
 
-type CuentaItem = {
+export type CuentaItem = {
   id: string;
   title: string;
   username: string;
@@ -16,5 +16,9 @@ type CuentaItem = {
   iconName: React.ComponentProps<typeof Feather>["name"];
 };
 
-export type { CuentaFromDB, CuentaItem };
-
+export type CampoAdicional = {
+  id: string;
+  cuenta_id: string;
+  type: string;
+  value: string;
+};
