@@ -4,6 +4,7 @@
  */
 
 import { SQLiteDatabase } from "expo-sqlite";
+import { v4 as uuidv4 } from "uuid"; // Para generar IDs únicos
 import { CuentaFromDB, CuentaItem } from "../types/database.types";
 
 export class CuentasRepository {
@@ -142,6 +143,6 @@ export class CuentasRepository {
    * Genera un ID único
    */
   private generateId(): string {
-    return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    return uuidv4();
   }
 }

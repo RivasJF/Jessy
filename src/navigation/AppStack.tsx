@@ -3,7 +3,8 @@ import Button from "@/src/shared/components/Button";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SQLiteProvider } from "expo-sqlite";
 import React, { useCallback, useMemo } from "react";
-import Home from "../feature/home/screens";
+import Create from "../feature/home/screens/createPage";
+import Home from "../feature/home/screens/homePage";
 import { createDbIfNeeded } from "../shared/util/scriptDB";
 
 const Stack = createNativeStackNavigator();
@@ -54,6 +55,11 @@ export const AppStack = () => {
           name="Home"
           component={Home}
           options={{ title: "Home" }}
+        />
+        <Stack.Screen
+          name="Create"
+          component={Create}
+          options={{ title: "Nueva Cuenta" }}
         />
       </Stack.Navigator>
     </SQLiteProvider>
