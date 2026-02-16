@@ -41,7 +41,8 @@ export default function Home() {
   }
 
   const handleCardPress = (item: CuentaItem) => {
-    Alert.alert("Cuenta", `${item.title}`);
+    // Navega a la pantalla Info pasando la cuenta como parámetro
+    navigation.navigate("Info", { cuenta: item });
   };
 
   const handleCreateCuenta = () => {

@@ -5,9 +5,18 @@ import { SQLiteProvider } from "expo-sqlite";
 import React, { useCallback, useMemo } from "react";
 import Create from "../feature/home/screens/createPage";
 import Home from "../feature/home/screens/homePage";
+import Info from "../feature/home/screens/infoPage";
+import { CuentaItem } from "../feature/home/types/CuentaItem";
+
+// Define the stack param list so we can pass typed params between screens
+export type RootStackParamList = {
+  Home: undefined;
+  Create: undefined;
+  Info: { cuenta: CuentaItem };
+};
 import { createDbIfNeeded } from "../shared/util/scriptDB";
 
-const Stack = createNativeStackNavigator();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export const AppStack = () => {
   const { logout } = useAuth();
@@ -60,6 +69,11 @@ export const AppStack = () => {
           name="Create"
           component={Create}
           options={{ title: "Nueva Cuenta" }}
+        />
+        <Stack.Screen
+          name="Info"
+          component={Info}
+          options={{ title: "Detalle" }}
         />
       </Stack.Navigator>
     </SQLiteProvider>
