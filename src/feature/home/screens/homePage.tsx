@@ -1,9 +1,9 @@
+import { DebugAddFields } from "@/src/shared/components/DebugAddFields";
 import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import React from "react";
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   StyleSheet,
   Text,
@@ -13,7 +13,6 @@ import {
 import Card from "../components/Card";
 import Container from "../components/Conteiner";
 import { useCuentas } from "../hooks/useCuentas";
-import { CuentaItem } from "../types/CuentaItem";
 
 export default function Home() {
   const navigation = useNavigation();
@@ -40,9 +39,9 @@ export default function Home() {
     );
   }
 
-  const handleCardPress = (item: CuentaItem) => {
+  const handleCardPress = (id: string) => {
     // Navega a la pantalla Info pasando la cuenta como parámetro
-    navigation.navigate("Info", { cuenta: item });
+    navigation.navigate("Info", { id });
   };
 
   const handleCreateCuenta = () => {
@@ -51,6 +50,7 @@ export default function Home() {
 
   return (
     <Container style={styles.container}>
+      <DebugAddFields />
       <FlatList
         data={cuentas}
         renderItem={({ item }) => (
@@ -59,7 +59,7 @@ export default function Home() {
             username={item.username}
             description={item.description}
             iconName={item.iconName}
-            onPress={() => handleCardPress(item)}
+            onPress={() => handleCardPress(item.id)}
           />
         )}
         keyExtractor={(item) => item.id}

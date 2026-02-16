@@ -1,14 +1,8 @@
 import Container from "@/src/feature/home/components/Conteiner";
-import { decryptData } from "@/src/shared/util/encript";
 import { Feather } from "@expo/vector-icons";
-import Clipboard from "@react-native-clipboard/clipboard";
-import {
-  useFocusEffect,
-  useNavigation,
-  useRoute,
-} from "@react-navigation/native";
-import { useSQLiteContext } from "expo-sqlite";
-import React, { useCallback, useState } from "react";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import * as Clipboard from "expo-clipboard";
+import React, { useState } from "react";
 import {
   Alert,
   ScrollView,
@@ -17,33 +11,32 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { CuentaItem } from "../types/CuentaItem";
-import {
-  AdditionalField,
-  fieldTypeDetails,
-  fieldTypesHash,
-} from "../types/Info.type";
+import { useAccountInfo } from "../hooks/useAccountInfo";
+import { useAdditionalFields } from "../hooks/useAdditionalFields";
+import { useDeleteCuenta } from "../hooks/useDeleteCuenta";
+import { fieldTypeDetails } from "../types/Info.type";
 
 export default function CardDetail() {
   const navigation = useNavigation();
-  const db = useSQLiteContext();
   const [visibleFields, setVisibleFields] = useState<{
     [key: number]: boolean;
   }>({});
-  const [additionalFields, setAdditionalFields] = useState<AdditionalField[]>(
-    [],
-  );
 
   // Obtener los parámetros pasados desde la pantalla Home (React Navigation)
   const route = useRoute();
-  const { cuenta } = (route.params ?? {}) as { cuenta: CuentaItem };
-  const { id, title, username, description } = cuenta;
-  const iconName = cuenta.iconName as
-    | React.ComponentProps<typeof Feather>["name"]
-    | undefined;
+  const { id } = (route.params ?? {}) as { id: string };
+
+  const { account = {} as any } = useAccountInfo(id);
+  const { title = "", username = "", description = "", iconName } = account;
+
+  // Carga campos adicionales usando el hook
+  const { additionalFields } = useAdditionalFields(id);
+
+  // Hook para eliminar cuentas
+  const { loading: deleteLoading, deleteCuenta } = useDeleteCuenta();
 
   // Si no se reciben los parámetros, muestra un mensaje de error o un estado de carga.
-  if (!id || !title) {
+  if (!id) {
     return (
       <Container style={styles.container}>
         <View style={styles.errorContainer}>
@@ -62,31 +55,13 @@ export default function CardDetail() {
       </Container>
     );
   }
-  useFocusEffect(
-    useCallback(() => {
-      if (!id) return;
-      const fetchFields = async () => {
-        try {
-          const campos = await db.getAllAsync<AdditionalField>(
-            "SELECT type, value FROM campos_adicionales WHERE cuenta_id = ?",
-            [id],
-          );
-          for (const campo of campos) {
-            if (fieldTypesHash.includes(campo.type)) {
-              campo.value = await decryptData(campo.value);
-            }
-          }
-          setAdditionalFields(campos);
-        } catch (error) {
-          console.warn("Error al cargar campos adicionales:", error);
-        }
-      };
-      fetchFields();
-    }, [db]),
-  );
 
-  const handleCopy = (value: string, label: string) => {
-    Clipboard.setString(value);
+  const handleCopy = async (value: string) => {
+    try {
+      await Clipboard.setStringAsync(value);
+    } catch (error) {
+      console.error("Error al copiar al portapapeles:", error);
+    }
   };
 
   const toggleFieldVisibility = (index: number) => {
@@ -122,17 +97,14 @@ export default function CardDetail() {
           style: "destructive",
           onPress: async () => {
             try {
-              // CAMBIO CLAVE AQUÍ: Realiza la operación de eliminación real
-              await db.runAsync("DELETE FROM cuentas WHERE id = ?;", [id]);
-
+              await deleteCuenta(id);
               Alert.alert("Éxito", "Cuenta eliminada correctamente.", [
-                { text: "OK", onPress: () => navigation.goBack() }, // Regresa a la pantalla anterior (Home)
+                { text: "OK", onPress: () => navigation.goBack() },
               ]);
             } catch (err) {
-              console.error("Error al eliminar la cuenta:", err);
               Alert.alert(
                 "Error",
-                "No se pudo eliminar la cuenta. Consulta la consola para más detalles.",
+                "No se pudo eliminar la cuenta. Intenta de nuevo.",
               );
             }
           },
@@ -178,7 +150,7 @@ export default function CardDetail() {
                   <TouchableOpacity
                     style={styles.copyButton}
                     //DEBE COPIAR EL USERNAME
-                    onPress={() => handleCopy(username, "Usuario")}
+                    onPress={() => handleCopy(username)}
                   >
                     <Feather name="copy" size={16} color="#666" />
                   </TouchableOpacity>
@@ -263,9 +235,7 @@ export default function CardDetail() {
                           )}
                           <TouchableOpacity
                             style={styles.copyButton}
-                            onPress={() =>
-                              handleCopy(field.value, details.label)
-                            }
+                            onPress={() => handleCopy(field.value)}
                           >
                             <Feather name="copy" size={16} color="#666" />
                           </TouchableOpacity>
@@ -293,6 +263,7 @@ export default function CardDetail() {
               <TouchableOpacity
                 style={[styles.actionButton, styles.deleteButton]}
                 onPress={handleDelete}
+                disabled={deleteLoading}
               >
                 <Feather name="trash-2" size={20} color="#ef4444" />
                 <Text style={styles.deleteButtonText}>Eliminar</Text>

@@ -6,15 +6,14 @@ import React, { useCallback, useMemo } from "react";
 import Create from "../feature/home/screens/createPage";
 import Home from "../feature/home/screens/homePage";
 import Info from "../feature/home/screens/infoPage";
-import { CuentaItem } from "../feature/home/types/CuentaItem";
+import { createDbIfNeeded } from "../shared/util/scriptDB";
 
 // Define the stack param list so we can pass typed params between screens
 export type RootStackParamList = {
   Home: undefined;
   Create: undefined;
-  Info: { cuenta: CuentaItem };
+  Info: { id: string };
 };
-import { createDbIfNeeded } from "../shared/util/scriptDB";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -68,12 +67,20 @@ export const AppStack = () => {
         <Stack.Screen
           name="Create"
           component={Create}
-          options={{ title: "Nueva Cuenta" }}
+          options={{
+            title: "Nueva Cuenta",
+            presentation: "modal",
+            headerRight: () => null,
+          }}
         />
         <Stack.Screen
           name="Info"
           component={Info}
-          options={{ title: "Detalle" }}
+          options={{
+            title: "Detalle",
+            presentation: "modal",
+            headerRight: () => null,
+          }}
         />
       </Stack.Navigator>
     </SQLiteProvider>
