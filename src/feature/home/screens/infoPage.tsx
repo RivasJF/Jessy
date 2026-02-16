@@ -73,17 +73,14 @@ export default function CardDetail() {
 
   const handleEdit = () => {
     // Navegación a la pantalla de edición (create.tsx) pasando los datos actuales
-    // Usamos React Navigation: navegamos a la pantalla Create pasando los parámetros
-    // Nota: Asegúrate de que la pantalla Create soporte recibir estos params para edición.
-    // navigation.navigate("Create", {
-    //   id,
-    //   title,
-    //   username,
-    //   description,
-    //   iconName,
-    //   additionalFields: JSON.stringify(additionalFields),
-    // } as any);
-    console.warn("Route create");
+    navigation.navigate("Create", {
+      id,
+      title,
+      username,
+      description,
+      iconName,
+      additionalFields: JSON.stringify(additionalFields),
+    } as any);
   };
 
   const handleDelete = async () => {

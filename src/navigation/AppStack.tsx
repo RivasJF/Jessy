@@ -11,7 +11,14 @@ import { createDbIfNeeded } from "../shared/util/scriptDB";
 // Define the stack param list so we can pass typed params between screens
 export type RootStackParamList = {
   Home: undefined;
-  Create: undefined;
+  Create: {
+    id?: string;
+    title?: string;
+    username?: string;
+    description?: string;
+    iconName?: string;
+    additionalFields?: string;
+  } | undefined;
   Info: { id: string };
 };
 

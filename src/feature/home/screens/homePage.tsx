@@ -1,4 +1,3 @@
-import { DebugAddFields } from "@/src/shared/components/DebugAddFields";
 import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import React from "react";
@@ -50,7 +49,6 @@ export default function Home() {
 
   return (
     <Container style={styles.container}>
-      <DebugAddFields />
       <FlatList
         data={cuentas}
         renderItem={({ item }) => (
