@@ -1,12 +1,17 @@
 // src/app/navigation/RootNavigator.tsx
+import { useAuth } from "@/src/context/AuthContext";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
 import { ActivityIndicator, View } from "react-native";
-import { useAuth } from "@/src/context/AuthContext";
 import { AppStack } from "./AppStack";
 import { AuthStack } from "./AuthStack";
 
-const Stack = createNativeStackNavigator();
+export type RootStackParamList = {
+  App: undefined;
+  Auth: { initialRoute: "Login" | "Register" };
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export const RootNavigator = () => {
   const { isAuthenticated, hasPassword, isLoading } = useAuth();

@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
-import React from "react";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import React, { useCallback } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -15,7 +15,13 @@ import { useCuentas } from "../hooks/useCuentas";
 
 export default function Home() {
   const navigation = useNavigation();
-  const { cuentas, loading, error } = useCuentas();
+  const { cuentas, loading, error, loadCuentas } = useCuentas();
+
+  useFocusEffect(
+    useCallback(() => {
+      loadCuentas();
+    }, [loadCuentas]),
+  );
 
   if (loading) {
     return (
