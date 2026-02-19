@@ -1,10 +1,10 @@
-import Card from "@/components/Card";
-import Container from "@/components/Conteiner";
+import Card from "@/src/feature/home/components/Card";
+import Container from "@/src/feature/home/components/Conteiner";
 import { encryptData } from "@/src/shared/util/encript";
 import { Feather } from "@expo/vector-icons";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useSQLiteContext } from "expo-sqlite";
-import React, { useEffect, useRef, useState } from "react"; // Import useRef
+import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
@@ -16,10 +16,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-
-// Importaciones para UUID
-import "react-native-get-random-values"; // Importa esto al principio de tu archivo si necesitas UUIDs
-import { v4 as uuidv4 } from "uuid"; // Para generar IDs únicos
+import "react-native-get-random-values";
+import { v4 as uuidv4 } from "uuid";
 import {
   availableIcons,
   fieldTypes,
@@ -114,20 +112,19 @@ export default function CreateTab() {
     }
 
     const isEditing = !!params.id;
-    // Utiliza uuidv4() para generar un ID único para nuevas cuentas
+
     const currentAccountId = isEditing
       ? Array.isArray(params.id)
         ? params.id[0]
         : params.id
-      : uuidv4(); // <-- CAMBIO AQUÍ: Usa uuidv4() para nuevas cuentas
+      : uuidv4();
 
     try {
       await db.runAsync("PRAGMA foreign_keys = ON;");
 
       if (isEditing) {
-        // 📝 Actualiza cuenta existente
         await db.runAsync(
-          `UPDATE cuentas SET title = ?, username = ?, description = ?, iconName = ? WHERE id = ?`, // Asegúrate de que la columna se llama 'iconName'
+          `UPDATE cuentas SET title = ?, username = ?, description = ?, iconName = ? WHERE id = ?`,
           [
             formData.title,
             formData.username,
@@ -137,10 +134,9 @@ export default function CreateTab() {
           ],
         );
       } else {
-        // 🆕 Inserta nueva cuenta
         await db.runAsync(
           `INSERT INTO cuentas (id, title, username, description, iconName)
-         VALUES (?, ?, ?, ?, ?)`, // Asegúrate de que la columna se llama 'iconName'
+         VALUES (?, ?, ?, ?, ?)`,
           [
             currentAccountId,
             formData.title,
@@ -151,14 +147,12 @@ export default function CreateTab() {
         );
       }
 
-      // --- CAMBIO CLAVE AQUÍ ---
       // Paso 1: Obtener los IDs de los campos adicionales que están actualmente en el formulario
       const currentFieldIds = new Set(
         additionalFields.map((field) => field.id),
       );
 
       // Paso 2: Eliminar campos adicionales de la base de datos que ya no están en el formulario
-      // Esto es crucial para manejar la eliminación de campos
       const existingDbFields = await db.getAllAsync<{ id: string }>(
         "SELECT id FROM campos_adicionales WHERE cuenta_id = ?",
         [currentAccountId],
@@ -176,8 +170,6 @@ export default function CreateTab() {
         (field) => field.value.trim() !== "",
       );
       for (const field of validFields) {
-        // Usar INSERT OR REPLACE INTO para manejar tanto la inserción como la actualización
-        // Si el id ya existe, lo reemplaza (actualiza). Si no existe, lo inserta.
         if (fieldTypesHash.includes(field.type)) {
           field.value = await encryptData(field.value);
         }
@@ -202,7 +194,7 @@ export default function CreateTab() {
 
   const addAdditionalField = (fieldType: (typeof fieldTypes)[0]) => {
     const newField = {
-      id: uuidv4(), // <-- CAMBIO AQUÍ: Usa uuidv4() para nuevos campos adicionales
+      id: uuidv4(),
       type: fieldType.key,
       value: "",
     };
@@ -457,8 +449,8 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    justifyContent: "flex-start", // Sobrescribe el 'center' del Container
-    alignItems: "stretch", // Sobrescribe el 'center' del Container
+    justifyContent: "flex-start",
+    alignItems: "stretch",
   },
   scrollContent: {
     padding: 20,
@@ -526,7 +518,7 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   secureInput: {
-    paddingRight: 50, // Espacio para el botón de visibilidad
+    paddingRight: 50,
   },
   visibilityButton: {
     position: "absolute",

@@ -1,8 +1,11 @@
 import Container from "@/src/feature/home/components/Conteiner";
 import { Feather } from "@expo/vector-icons";
-import { useNavigation, useRoute } from "@react-navigation/native";
-import * as Clipboard from "expo-clipboard";
-import React, { useState } from "react";
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Alert,
   ScrollView,
@@ -15,6 +18,7 @@ import { useAccountInfo } from "../hooks/useAccountInfo";
 import { useAdditionalFields } from "../hooks/useAdditionalFields";
 import { useDeleteCuenta } from "../hooks/useDeleteCuenta";
 import { fieldTypeDetails } from "../types/Info.type";
+import { handleCopy } from "../util/handleCopy";
 
 export default function CardDetail() {
   const navigation = useNavigation();
@@ -26,14 +30,37 @@ export default function CardDetail() {
   const route = useRoute();
   const { id } = (route.params ?? {}) as { id: string };
 
-  const { account = {} as any } = useAccountInfo(id);
+  const {
+    account = {} as any,
+    loading: accountLoading,
+    loadAccountInfo,
+  } = useAccountInfo(id);
   const { title = "", username = "", description = "", iconName } = account;
 
   // Carga campos adicionales usando el hook
-  const { additionalFields } = useAdditionalFields(id);
+  const {
+    additionalFields,
+    loading: fieldsLoading,
+    loadAdditionalFields,
+  } = useAdditionalFields(id);
 
   // Hook para eliminar cuentas
   const { loading: deleteLoading, deleteCuenta } = useDeleteCuenta();
+
+  useFocusEffect(
+    useCallback(() => {
+      if (id) {
+        loadAccountInfo(id);
+        loadAdditionalFields(id);
+      }
+    }, [id, loadAccountInfo, loadAdditionalFields]),
+  );
+
+  useEffect(() => {
+    if (account?.title) {
+      navigation.setOptions({ title: account.title });
+    }
+  }, [account, navigation]);
 
   // Si no se reciben los parámetros, muestra un mensaje de error o un estado de carga.
   if (!id) {
@@ -55,14 +82,6 @@ export default function CardDetail() {
       </Container>
     );
   }
-
-  const handleCopy = async (value: string) => {
-    try {
-      await Clipboard.setStringAsync(value);
-    } catch (error) {
-      console.error("Error al copiar al portapapeles:", error);
-    }
-  };
 
   const toggleFieldVisibility = (index: number) => {
     setVisibleFields((prev) => ({

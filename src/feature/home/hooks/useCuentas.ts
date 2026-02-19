@@ -23,7 +23,7 @@ export function useCuentas() {
     } catch (err) {
       const message = err instanceof Error ? err.message : "Error desconocido";
       setError(message);
-      console.error("Error cargando cuentas:", message);
+      //console.error("Error cargando cuentas:", message);
     } finally {
       setLoading(false);
     }
