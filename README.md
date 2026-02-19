@@ -1,50 +1,80 @@
-# Welcome to your Expo app 👋
+# Jessy
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Jessy es una aplicación móvil segura y fácil de usar para administrar sus cuentas personales e información confidencial. Proporciona un lugar seguro para almacenar sus credenciales, notas y otros datos con la tranquilidad de que su información está encriptada y almacenada localmente en su dispositivo.
 
-## Get started
+## Características
 
-1. Install dependencies
+- **Almacenamiento Local Seguro:** Todos sus datos se almacenan localmente en su dispositivo en una base de datos SQLite.
+- **Cifrado:** La información sensible se cifra para garantizar que sus datos permanezcan privados.
+- **Autenticación Local:** Protege el acceso a su información con un mecanismo de autenticación local.
+- **Gestión de Cuentas:** Cree, lea, actualice y elimine fácilmente sus cuentas.
+- **Campos Personalizados Adicionales:** Agregue campos personalizados a sus cuentas para almacenar cualquier información adicional que necesite.
+- **Interfaz Fácil de Usar:** Una interfaz limpia e intuitiva para una experiencia de usuario fluida.
 
-   ```bash
+## Tecnologías Utilizadas
+
+- **Framework:** [Expo](https://expo.dev/) (React Native)
+- **Lenguaje:** [TypeScript](https://www.typescriptlang.org/)
+- **Base de Datos:** [SQLite](https://www.sqlite.org/index.html) con [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/)
+- **Navegación:** [React Navigation](https://reactnavigation.org/)
+- **Linting:** [ESLint](https://eslint.org/)
+
+## Empezando
+
+Para obtener una copia local y ponerla en marcha, siga estos sencillos pasos.
+
+### Prerrequisitos
+
+- Node.js
+- npm
+- Expo CLI
+
+  ```sh
+  npm install --global expo-cli
+  ```
+
+### Instalación
+
+1. Clone el repositorio
+   ```sh
+   git clone https://github.com/your_username/MyAppMobile.git
+   ```
+2. Instale los paquetes NPM
+   ```sh
    npm install
    ```
 
-2. Start the app
+### Ejecutando la Aplicación
 
-   ```bash
+1. Inicie el servidor Metro
+   ```sh
    npx expo start
    ```
+2. Siga las instrucciones en la terminal para abrir la aplicación en un emulador o en su dispositivo físico.
 
-In the output, you'll find options to open the app in a
+## Estructura del Proyecto
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+El código fuente principal se encuentra en el directorio `src`, que está organizado de la siguiente manera:
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
 ```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+src
+├── feature
+│   ├── auth
+│   │   └── screens (Login, Register)
+│   └── home
+│       ├── components
+│       ├── hooks
+│       ├── screens (Home, Create, Info)
+│       ├── types
+│       └── util
+├── navigation
+│   └── (AppStack, AuthStack, RootNavigator)
+├── services
+│   ├── hooks
+│   ├── repositories
+│   └── types
+└── shared
+    ├── components
+    ├── types
+    └── util (cifrado, hashing, etc.)
+```
